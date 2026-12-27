@@ -10,9 +10,9 @@
     "test": "node validate-config.js && node validate-sidecar.js && node validate-storage.js && node validate-menu.js && node validate-assets.js && node validate-icons.js && node validate-prepare.js"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.0.0"
+    "@tauri-apps/cli": "^2.13.1"
   }
 }
