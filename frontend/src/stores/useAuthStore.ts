@@ -8,6 +8,8 @@ import {
   logout as logoutApi,
 } from '@/lib/authApi';
 import { useI18nStore } from '@/stores/useI18nStore';
+import { revokeDeviceSession } from '@/lib/desktop/deviceSession';
+import type { AppRoute } from '@/lib/routing/route';
 
 export const INITIAL_AUTH_STATE = {
   user: null as AuthUser | null,
@@ -23,23 +25,35 @@ export interface AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
   error: string | null;
+  /**
+   * Desktop deep link waiting for a completed sign-in. Not persisted: it only
+   * survives the current login screen.
+   */
+  pendingRoute: AppRoute | null;
 
   setUser: (user: AuthUser | null) => void;
+  setPendingRoute: (route: AppRoute | null) => void;
   checkAuth: () => Promise<AuthUser | null>;
   fetchConfig: () => Promise<AuthConfig>;
   loginLocal: (email: string, password: string) => Promise<AuthUser>;
+  loginDesktopSso: (user: AuthUser) => void;
   logout: () => Promise<void>;
   reset: () => void;
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
   ...INITIAL_AUTH_STATE,
+  pendingRoute: null,
 
   setUser: (user: AuthUser | null) => {
     set({
       user,
       isAuthenticated: !!user,
     });
+  },
+
+  setPendingRoute: (route: AppRoute | null) => {
+    set({ pendingRoute: route });
   },
 
   checkAuth: async (): Promise<AuthUser | null> => {
@@ -117,9 +131,25 @@ export const useAuthStore = create<AuthState>()((set) => ({
     }
   },
 
+  loginDesktopSso: (user: AuthUser) => {
+    set({
+      user,
+      isAuthenticated: true,
+      isLoading: false,
+      error: null,
+    });
+    if (user.locale) {
+      useI18nStore.getState().initFromUser(user.locale);
+    }
+  },
+
   logout: async (): Promise<void> => {
     set({ isLoading: true, error: null });
     try {
+      // Desktop: revoke the device token, close the sidecar WebSocket and
+      // forget the local session before the cookie logout. On the web the
+      // device steps are no-ops.
+      await revokeDeviceSession();
       await logoutApi();
       set({
         user: null,
@@ -140,6 +170,6 @@ export const useAuthStore = create<AuthState>()((set) => ({
   },
 
   reset: () => {
-    set({ ...INITIAL_AUTH_STATE });
+    set({ ...INITIAL_AUTH_STATE, pendingRoute: null });
   },
 }));

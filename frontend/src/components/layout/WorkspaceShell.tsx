@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useAppRoute } from '@/hooks/useAppRoute';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { CollectionTree } from '@/components/layout/CollectionTree';
@@ -23,6 +23,7 @@ import { WorkspaceModal } from '@/components/workspace/WorkspaceModal';
 import { GlobalSettingsModal } from '@/components/settings/GlobalSettingsModal';
 import { CurlImportModal } from '@/components/request/CurlImportModal';
 import { ParsedCurlRequest } from '@/lib/curl/curlParser';
+import { apiFetch } from '@/lib/api/client';
 import { generateCurlCommand } from '@/lib/curl/curlGenerator';
 import { interpolateVariables } from '@/lib/variables';
 import {
@@ -45,6 +46,9 @@ import {
   useWorkspaceContext,
 } from '@/context/WorkspaceContext';
 import { useTranslation } from '@/hooks/useTranslation';
+import { isDesktop, listenDesktopEvent } from '@/lib/desktop/runtime';
+import { startSyncListener } from '@/lib/sync/syncManager';
+import { useUpdateStore } from '@/stores/useUpdateStore';
 import { CheckCircle2, X, AlertCircle } from 'lucide-react';
 
 const STORAGE_KEY_ACTIVE_WORKSPACE = 'apidot_active_workspace_id';
@@ -116,7 +120,7 @@ function WorkspaceShellContent({
   children,
 }: WorkspaceShellProps): React.JSX.Element {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { navigate } = useAppRoute();
   const [mounted, setMounted] = useState(false);
 
   // Layout Store
@@ -247,6 +251,78 @@ function WorkspaceShellContent({
     };
   }, [isSettingsOpen, startDevicePolling, stopDevicePolling]);
 
+  // Global settings keyboard shortcut (Cmd+, / Ctrl+,) and desktop IPC listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+        e.preventDefault();
+        setIsSettingsOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    let unlistenDesktop: (() => void) | undefined;
+    let isSubscribed = true;
+
+    if (isDesktop()) {
+      listenDesktopEvent('open-global-settings', () => {
+        setIsSettingsOpen(true);
+      })
+        .then((unlisten) => {
+          if (isSubscribed) {
+            unlistenDesktop = unlisten;
+          } else {
+            unlisten();
+          }
+        })
+        .catch((err) => {
+          console.error('Failed to register open-global-settings desktop listener:', err);
+        });
+    }
+
+    return () => {
+      isSubscribed = false;
+      window.removeEventListener('keydown', handleKeyDown);
+      if (unlistenDesktop) {
+        unlistenDesktop();
+      }
+    };
+  }, []);
+
+  // Reconnection synchronization listener for Desktop environment
+  useEffect(() => {
+    if (!isDesktop()) {
+      return;
+    }
+    const cleanup = startSyncListener({
+      pollIntervalMs: 15000,
+      checkHealth: true,
+      onSyncComplete: (result) => {
+        if (result.appliedCount > 0) {
+          void reloadTree();
+        }
+      },
+    });
+    return () => {
+      cleanup();
+    };
+  }, [reloadTree]);
+
+  // Delayed background update check for Desktop environment on startup
+  useEffect(() => {
+    if (!isDesktop()) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      void useUpdateStore.getState().checkForUpdates(false);
+    }, 5000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
   // cURL Import / Export States
   const [isImportCurlModalOpen, setIsImportCurlModalOpen] = useState(false);
   const [importCurlTarget, setImportCurlTarget] = useState<{
@@ -321,9 +397,7 @@ function WorkspaceShellContent({
     );
     setIsImportCurlModalOpen(false);
     setImportCurlTarget(null);
-    router.push(
-      `/workspace/${encodeURIComponent(workspaceId)}/request/${encodeURIComponent(created.id)}`
-    );
+    navigate({ kind: 'request', workspaceId, requestId: created.id });
   };
 
   const handleCopyCurl = async (req: RequestItemNodeDto) => {
@@ -395,9 +469,9 @@ function WorkspaceShellContent({
       if (typeof window !== 'undefined') {
         localStorage.setItem(STORAGE_KEY_ACTIVE_WORKSPACE, id);
       }
-      router.push(`/workspace/${encodeURIComponent(id)}`);
+      navigate({ kind: 'workspace', workspaceId: id });
     },
-    [setActiveWorkspaceId, router]
+    [setActiveWorkspaceId, navigate]
   );
 
   const handleCreateWorkspace = useCallback(
@@ -406,9 +480,9 @@ function WorkspaceShellContent({
       if (typeof window !== 'undefined') {
         localStorage.setItem(STORAGE_KEY_ACTIVE_WORKSPACE, created.id);
       }
-      router.push(`/workspace/${encodeURIComponent(created.id)}`);
+      navigate({ kind: 'workspace', workspaceId: created.id });
     },
-    [createWorkspace, router]
+    [createWorkspace, navigate]
   );
 
   const handleEnvironmentsChange = (updated: EnvironmentGroup[]) => {
@@ -425,7 +499,7 @@ function WorkspaceShellContent({
   ) => {
     setSyncingCollectionId(item.id);
     try {
-      const res = await fetch(`/api/collections/${encodeURIComponent(item.id)}/sync`, {
+      const res = await apiFetch(`/api/collections/${encodeURIComponent(item.id)}/sync`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -478,6 +552,7 @@ function WorkspaceShellContent({
   const handleSaveCollectionSettings = async (data: {
     name?: string;
     defaultTarget?: ExecutionTarget;
+    targetDeviceId?: string | null;
     specUrl?: string;
     specContent?: string;
   }) => {
@@ -485,16 +560,18 @@ function WorkspaceShellContent({
 
     if (
       (data.name && data.name !== editingCollection.name) ||
-      (data.defaultTarget && data.defaultTarget !== editingCollection.defaultTarget)
+      (data.defaultTarget && data.defaultTarget !== editingCollection.defaultTarget) ||
+      data.targetDeviceId !== editingCollection.targetDeviceId
     ) {
       await updateCollection(editingCollection.id, {
         name: data.name || editingCollection.name,
         defaultTarget: data.defaultTarget || editingCollection.defaultTarget,
+        targetDeviceId: data.targetDeviceId,
       });
     }
 
     if (data.specUrl !== undefined || data.specContent !== undefined) {
-      const res = await fetch(`/api/collections/${encodeURIComponent(editingCollection.id)}/openapi`, {
+      const res = await apiFetch(`/api/collections/${encodeURIComponent(editingCollection.id)}/openapi`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -618,7 +695,7 @@ function WorkspaceShellContent({
     });
     setModalOpen('save', false);
     setPendingSaveData(null);
-    router.push(`/workspace/${encodeURIComponent(workspaceId)}/request/${encodeURIComponent(created.id)}`);
+    navigate({ kind: 'request', workspaceId, requestId: created.id });
   };
 
   const renderSidebarContent = (className?: string) => (
@@ -834,7 +911,6 @@ function WorkspaceShellContent({
           {renderSidebarContent()}
         </aside>
 
-        {/* Divisor Sidebar <-> Workspace */}
         <PanelSplitter
           id="sidebar-splitter"
           ariaLabel={t('sidebar.resizeSidebar')}

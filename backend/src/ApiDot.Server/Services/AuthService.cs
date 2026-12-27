@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using ApiDot.Server.Data;
 using ApiDot.Server.Data.Entities;
 using ApiDot.Server.Enums;
@@ -82,6 +84,13 @@ public class AuthService(
             return null;
         }
 
+        if (passwordHasher.NeedsRehash(user.PasswordHash))
+        {
+            var (newHash, newSalt) = passwordHasher.HashPassword(password);
+            user.PasswordHash = newHash;
+            user.PasswordSalt = newSalt;
+        }
+
         user.LastLoginAtUtc = DateTime.UtcNow;
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -114,7 +123,7 @@ public class AuthService(
         return (true, userDto, null);
     }
 
-    public async Task<User> ProcessOidcLoginAsync(
+    public async Task<User?> ProcessOidcLoginAsync(
         string subject,
         string email,
         string? displayName = null,
@@ -127,10 +136,12 @@ public class AuthService(
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
 
-        // 1. Try finding existing user by OidcSubject
+        // 1. Try finding existing user by OidcSubject, scoped to the issuing provider
         var user = await dbContext.Users
             .TagWith(ScopeMarker)
-            .FirstOrDefaultAsync(u => u.OidcSubject == subject, cancellationToken);
+            .FirstOrDefaultAsync(
+                u => u.OidcSubject == subject && (u.OidcIssuer == issuer || u.OidcIssuer == null),
+                cancellationToken);
 
         // 2. If not found by subject, try finding by Email (Account Linking)
         if (user == null)
@@ -138,6 +149,14 @@ public class AuthService(
             user = await dbContext.Users
                 .TagWith(ScopeMarker)
                 .FirstOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
+
+            if (user != null && user.IsRoot)
+            {
+                logger?.LogWarning(
+                    "Account Linking refused: OIDC subject {Subject} from issuer {Issuer} matched root user {Email}. Root accounts must never be linked automatically from an identity provider.",
+                    subject, issuer, normalizedEmail);
+                return null;
+            }
 
             if (user != null)
             {
@@ -356,4 +375,304 @@ public class AuthService(
         ArgumentNullException.ThrowIfNull(httpContext);
         await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     }
+
+    private sealed record DesktopExchangeTokenData(
+        Guid UserId,
+        string Email,
+        string DisplayName,
+        DateTimeOffset ExpiresAt);
+
+    private static readonly ConcurrentDictionary<string, DesktopExchangeTokenData> DesktopTokens = new();
+
+    public string CreateDesktopExchangeToken(
+        Guid userId,
+        string email,
+        string name,
+        TimeSpan? lifetime = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(email);
+
+        PruneExpiredDesktopTokens();
+
+        Span<byte> randomBytes = stackalloc byte[32];
+        RandomNumberGenerator.Fill(randomBytes);
+        var token = Convert.ToHexStringLower(randomBytes);
+
+        var effectiveLifetime = lifetime ?? TimeSpan.FromMinutes(5);
+        var expiresAt = DateTimeOffset.UtcNow.Add(effectiveLifetime);
+
+        var data = new DesktopExchangeTokenData(
+            userId,
+            email.Trim().ToLowerInvariant(),
+            !string.IsNullOrWhiteSpace(name) ? name.Trim() : email.Trim(),
+            expiresAt);
+
+        DesktopTokens[token] = data;
+        return token;
+    }
+
+    private static void PruneExpiredDesktopTokens()
+    {
+        var now = DateTimeOffset.UtcNow;
+        foreach (var (token, data) in DesktopTokens)
+        {
+            if (data.ExpiresAt <= now)
+            {
+                DesktopTokens.TryRemove(token, out _);
+            }
+        }
+    }
+
+    public async Task<(bool Success, UserDto? User, string? ErrorMessage)> ValidateAndConsumeDesktopTokenAsync(
+        string token,
+        HttpContext httpContext,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(httpContext);
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return (false, null, "Desktop exchange token is required.");
+        }
+
+        if (!DesktopTokens.TryRemove(token, out var data))
+        {
+            return (false, null, "Invalid or expired exchange token.");
+        }
+
+        if (data.ExpiresAt <= DateTimeOffset.UtcNow)
+        {
+            return (false, null, "Exchange token has expired.");
+        }
+
+        var user = await dbContext.Users
+            .TagWith(ScopeMarker)
+            .FirstOrDefaultAsync(u => u.Id == data.UserId, cancellationToken);
+
+        if (user == null)
+        {
+            user = await dbContext.Users
+                .TagWith(ScopeMarker)
+                .FirstOrDefaultAsync(u => u.Email == data.Email, cancellationToken);
+        }
+
+        if (user == null)
+        {
+            user = new User
+            {
+                Id = data.UserId != Guid.Empty ? data.UserId : Guid.NewGuid(),
+                Email = data.Email,
+                DisplayName = data.DisplayName,
+                IsRoot = false,
+                Locale = "en-US",
+                CreatedAtUtc = DateTime.UtcNow,
+                LastLoginAtUtc = DateTime.UtcNow
+            };
+            dbContext.Users.Add(user);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        else
+        {
+            user.LastLoginAtUtc = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        await SignInAsync(httpContext, user);
+        var userDto = await BuildUserDtoAsync(user, cancellationToken);
+        return (true, userDto, null);
+    }
+
+    private static readonly TimeSpan DeviceLastUsedInterval = TimeSpan.FromHours(1);
+    private const int DeviceKeyMaxLength = 64;
+    private const int DeviceNameMaxLength = 200;
+    private const int DeviceOsMaxLength = 128;
+    private const int DeviceVersionMaxLength = 64;
+
+    public async Task<(DeviceTokenIssueStatus Status, IssuedDeviceToken? Token)> IssueDeviceTokenAsync(
+        Guid userId,
+        string? deviceKey,
+        string? name,
+        string? os,
+        string? version,
+        TimeSpan? lifetime,
+        CancellationToken ct = default)
+    {
+        var normalizedKey = NormalizeDeviceKey(deviceKey);
+
+        AgentDevice? device = null;
+        if (normalizedKey != null)
+        {
+            device = await dbContext.AgentDevices
+                .TagWith(ScopeMarker)
+                .Where(d => d.UserId == userId && d.DeviceKey == normalizedKey && !d.IsRevoked)
+                .OrderByDescending(d => d.CreatedAtUtc)
+                .FirstOrDefaultAsync(ct);
+
+            if (device == null)
+            {
+                // A key that only matches revoked rows must never be silently re-registered:
+                // operator revocation has to survive the next login.
+                var revokedMatch = await dbContext.AgentDevices
+                    .TagWith(ScopeMarker)
+                    .AnyAsync(d => d.UserId == userId && d.DeviceKey == normalizedKey, ct);
+
+                if (revokedMatch)
+                {
+                    return (DeviceTokenIssueStatus.DeviceRevoked, null);
+                }
+            }
+        }
+
+        var rawToken = DeviceCredentialHelper.CreateRawToken();
+        var now = DateTime.UtcNow;
+        var expiresAtUtc = lifetime.HasValue ? now.Add(lifetime.Value) : (DateTime?)null;
+
+        if (device != null)
+        {
+            // Rotation keeps the row id so collection targets and history stay valid.
+            device.TokenHash = DeviceCredentialHelper.ComputeHash(rawToken);
+            device.TokenPrefix = DeviceCredentialHelper.Prefix(rawToken);
+            device.ExpiresAtUtc = expiresAtUtc;
+        }
+        else
+        {
+            device = new AgentDevice
+            {
+                Name = Truncate(name, DeviceNameMaxLength) ?? "Desktop",
+                DeviceKey = normalizedKey ?? GenerateDeviceKey(),
+                ExpiresAtUtc = expiresAtUtc,
+                CreatedAtUtc = now,
+                TokenHash = DeviceCredentialHelper.ComputeHash(rawToken),
+                TokenPrefix = DeviceCredentialHelper.Prefix(rawToken),
+                IsRevoked = false,
+                UserId = userId
+            };
+
+            dbContext.AgentDevices.Add(device);
+        }
+
+        var trimmedName = Truncate(name, DeviceNameMaxLength);
+        if (trimmedName != null)
+        {
+            device.Name = trimmedName;
+        }
+
+        var trimmedOs = Truncate(os, DeviceOsMaxLength);
+        if (trimmedOs != null)
+        {
+            device.LastConnectedOs = trimmedOs;
+        }
+
+        var trimmedVersion = Truncate(version, DeviceVersionMaxLength);
+        if (trimmedVersion != null)
+        {
+            device.AgentVersion = trimmedVersion;
+        }
+
+        await dbContext.SaveChangesAsync(ct);
+
+        return (
+            DeviceTokenIssueStatus.Issued,
+            new IssuedDeviceToken(
+                rawToken,
+                device.Id,
+                device.DeviceKey!,
+                expiresAtUtc.HasValue ? ToUtcDateTimeOffset(expiresAtUtc.Value) : null));
+    }
+
+    public async Task<AgentDevice?> ValidateDeviceTokenAsync(
+        string rawToken,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken))
+        {
+            return null;
+        }
+
+        var tokenHash = DeviceCredentialHelper.ComputeHash(rawToken);
+
+        var device = await dbContext.AgentDevices
+            .TagWith(ScopeMarker)
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.TokenHash == tokenHash, ct);
+
+        if (device == null || device.IsRevoked)
+        {
+            return null;
+        }
+
+        var now = DateTime.UtcNow;
+        if (device.ExpiresAtUtc.HasValue && device.ExpiresAtUtc.Value <= now)
+        {
+            return null;
+        }
+
+        // Writing on every request would turn validation into a write hotspot.
+        if (device.LastUsedAtUtc == null || now - device.LastUsedAtUtc.Value >= DeviceLastUsedInterval)
+        {
+            device.LastUsedAtUtc = now;
+            await dbContext.SaveChangesAsync(ct);
+        }
+
+        return device;
+    }
+
+    public async Task<bool> ClearDeviceTokenAsync(
+        string rawToken,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken))
+        {
+            return false;
+        }
+
+        var tokenHash = DeviceCredentialHelper.ComputeHash(rawToken);
+
+        var device = await dbContext.AgentDevices
+            .TagWith(ScopeMarker)
+            .FirstOrDefaultAsync(d => d.TokenHash == tokenHash, ct);
+
+        if (device == null)
+        {
+            return false;
+        }
+
+        // Logout is not revocation: the row survives so collection targets and history
+        // keep referencing it, and the next login with the same key can reuse it. The
+        // unique marker keeps the TokenHash unique index satisfied across devices.
+        device.TokenHash = DeviceCredentialHelper.CreateRevokedMarker();
+        device.TokenPrefix = string.Empty;
+        device.ExpiresAtUtc = null;
+
+        await dbContext.SaveChangesAsync(ct);
+        return true;
+    }
+
+    private static string? NormalizeDeviceKey(string? deviceKey)
+    {
+        if (string.IsNullOrWhiteSpace(deviceKey))
+        {
+            return null;
+        }
+
+        var trimmed = deviceKey.Trim();
+        return trimmed.Length <= DeviceKeyMaxLength ? trimmed : trimmed[..DeviceKeyMaxLength];
+    }
+
+    private static string GenerateDeviceKey() =>
+        Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.Length <= maxLength ? trimmed : trimmed[..maxLength];
+    }
+
+    private static DateTimeOffset ToUtcDateTimeOffset(DateTime value) =>
+        new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 }

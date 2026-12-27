@@ -1,39 +1,22 @@
-'use client';
+import React from 'react';
+import WorkspacePageClient from './WorkspacePageClient';
 
-import React, { useEffect, use } from 'react';
-import { useParams } from 'next/navigation';
-import { WorkspaceEditorPane } from '@/components/workspace/WorkspaceEditorPane';
-import { useRequestStore } from '@/stores/useRequestStore';
-import { useWorkspaceContext } from '@/context/WorkspaceContext';
-
-export interface WorkspacePageProps {
+export interface WorkspacePageRouteProps {
   params?: Promise<{ workspaceId: string }>;
 }
 
-export default function WorkspacePage({ params: propsParams }: WorkspacePageProps): React.JSX.Element {
-  const routeParams = useParams();
+export function generateStaticParams() {
+  if (process.env.NEXT_DESKTOP_EXPORT === '1') {
+    // Static export requires at least one generated path per dynamic route. The
+    // desktop shell never loads these HTML files (it renders from the URL hash),
+    // so one placeholder path keeps the export valid.
+    return [{ workspaceId: '_' }];
+  }
 
-  const unwrappedParams =
-    propsParams && typeof (propsParams as any).then === 'function'
-      ? use(propsParams as Promise<{ workspaceId: string }>)
-      : (propsParams as { workspaceId: string } | undefined);
+  // The web build resolves params at runtime.
+  return [];
+}
 
-  const rawId = unwrappedParams?.workspaceId ?? routeParams?.workspaceId;
-  const workspaceId = Array.isArray(rawId) ? rawId[0] : (typeof rawId === 'string' ? rawId : '');
-
-  const setActiveRequest = useRequestStore((s) => s.setActiveRequest);
-  const setCurrentEditorData = useRequestStore((s) => s.setCurrentEditorData);
-  const { setActiveItem } = useWorkspaceContext();
-
-  useEffect(() => {
-    if (workspaceId) {
-      if (useRequestStore.getState().activeRequestId !== null) {
-        setActiveRequest(null, null, workspaceId);
-        setCurrentEditorData(null);
-      }
-      setActiveItem((current) => (current === null ? current : null));
-    }
-  }, [workspaceId, setActiveRequest, setCurrentEditorData, setActiveItem]);
-
-  return <WorkspaceEditorPane workspaceId={workspaceId} requestId={null} />;
+export default function WorkspacePage({ params }: WorkspacePageRouteProps): React.JSX.Element {
+  return <WorkspacePageClient params={params} />;
 }

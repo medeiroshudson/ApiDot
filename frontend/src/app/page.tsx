@@ -5,6 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useAppRoute } from '@/hooks/useAppRoute';
+import { getApiBase } from '@/lib/api/base';
+import { isDesktop } from '@/lib/desktop/runtime';
+import { WorkspaceRouteShell } from '@/components/workspace/WorkspaceRouteShell';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 export default function Home() {
@@ -12,6 +16,10 @@ export default function Home() {
   const routerRef = useRef(router);
   routerRef.current = router;
   const { t } = useTranslation();
+  const { route, navigate } = useAppRoute();
+
+  // On desktop the shell lives at "/" and the active route comes from the hash.
+  const desktopRoute = isDesktop() && route.kind !== 'home';
 
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
@@ -19,20 +27,45 @@ export default function Home() {
   const checkAuth = useAuthStore((s) => s.checkAuth);
 
   const redirectedRef = useRef(false);
+  // The effect below re-runs whenever the stores it touched change. A second run
+  // while the first is still awaiting would create a second workspace, because
+  // the list is still empty for both.
+  const resolvingRef = useRef(false);
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  const executeRedirect = useCallback((targetId: string) => {
-    if (redirectedRef.current) return;
-    redirectedRef.current = true;
-    routerRef.current.replace(`/workspace/${encodeURIComponent(targetId)}`);
-  }, []);
+  const executeRedirect = useCallback(
+    (targetId: string) => {
+      if (redirectedRef.current) return;
+      redirectedRef.current = true;
+      if (isDesktop()) {
+        // The desktop shell lives at "/": drive the workspace through the hash.
+        navigate({ kind: 'workspace', workspaceId: targetId }, { replace: true });
+        return;
+      }
+      routerRef.current.replace(`/workspace/${encodeURIComponent(targetId)}`);
+    },
+    [navigate]
+  );
 
   const resolveAndRedirect = useCallback(async () => {
+    if (resolvingRef.current) return;
+    resolvingRef.current = true;
+
     try {
       setHasError(false);
       setErrorMessage(null);
+
+      // Desktop without a server has nothing to ask: `/login` renders without
+      // one and a relative fetch would resolve against `tauri://localhost`.
+      if (isDesktop() && !getApiBase()) {
+        if (!redirectedRef.current) {
+          redirectedRef.current = true;
+          routerRef.current.replace('/login');
+        }
+        return;
+      }
 
       // Check auth status on mount via checkAuth()
       const user = await checkAuth();
@@ -92,6 +125,8 @@ export default function Home() {
       setErrorMessage(
         error instanceof Error ? error.message : t('home.errorDefault')
       );
+    } finally {
+      resolvingRef.current = false;
     }
   }, [activeWorkspaceId, fetchWorkspaces, createWorkspace, executeRedirect, checkAuth, t]);
 
@@ -100,6 +135,8 @@ export default function Home() {
 
     async function run() {
       if (!isMounted) return;
+      // Desktop renders the routed shell from the hash instead of redirecting.
+      if (desktopRoute) return;
       await resolveAndRedirect();
     }
 
@@ -108,7 +145,7 @@ export default function Home() {
     return () => {
       isMounted = false;
     };
-  }, [resolveAndRedirect, retryCount]);
+  }, [resolveAndRedirect, retryCount, desktopRoute]);
 
   const handleRetry = () => {
     useWorkspaceStore.setState({ error: null });
@@ -116,6 +153,15 @@ export default function Home() {
     redirectedRef.current = false;
     setRetryCount((prev) => prev + 1);
   };
+
+  if (isDesktop() && route.kind !== 'home') {
+    return (
+      <WorkspaceRouteShell
+        workspaceId={route.workspaceId}
+        requestId={route.kind === 'request' ? route.requestId : undefined}
+      />
+    );
+  }
 
   if (hasError) {
     return (

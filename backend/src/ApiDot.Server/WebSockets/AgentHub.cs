@@ -21,18 +21,6 @@ public class AgentHub : IAgentHub
         return _agents.TryGetValue(userId, out var agent) && agent.Socket.State == WebSocketState.Open;
     }
 
-    public Guid? GetFirstOnlineAgentId()
-    {
-        foreach (var (id, agent) in _agents)
-        {
-            if (agent.Socket.State == WebSocketState.Open)
-            {
-                return id;
-            }
-        }
-        return null;
-    }
-
     public void RegisterAgent(Guid userId, string agentName, WebSocket socket)
     {
         ValidateUserId(userId);
@@ -206,21 +194,28 @@ public class AgentHub : IAgentHub
         }
     }
 
-    public bool TryCompleteDispatch(HttpResponsePayload response)
+    public bool TryCompleteDispatch(Guid deviceId, HttpResponsePayload response)
     {
         ArgumentNullException.ThrowIfNull(response);
 
-        if (_pendingDispatches.TryRemove(response.DispatchId, out var pending))
+        if (!_pendingDispatches.TryGetValue(response.DispatchId, out var pending))
         {
-            return pending.Tcs.TrySetResult(response);
+            return false;
         }
 
-        return false;
-    }
+        // Only the device that received the dispatch may complete it. Checking before
+        // removing keeps another device's pending entry intact.
+        if (pending.UserId != deviceId)
+        {
+            return false;
+        }
 
-    public void ReceiveResponse(HttpResponsePayload response)
-    {
-        TryCompleteDispatch(response);
+        if (!_pendingDispatches.TryRemove(new KeyValuePair<Guid, PendingDispatch>(response.DispatchId, pending)))
+        {
+            return false;
+        }
+
+        return pending.Tcs.TrySetResult(response);
     }
 
     private static void ValidateUserId(Guid userId)

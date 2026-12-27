@@ -1,13 +1,18 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Settings, Sliders, ChevronDown, LogOut, Globe, Check } from 'lucide-react';
+import { Menu, Settings, Sliders, ChevronDown, LogOut, Globe, Check, MonitorUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { APP_VERSION, formatDisplayVersion } from '@/lib/version';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { useRequestStore } from '@/stores/useRequestStore';
+import { useUpdateStore } from '@/stores/useUpdateStore';
+import { isDesktop } from '@/lib/desktop/runtime';
+import { useAppRoute } from '@/hooks/useAppRoute';
+import { toDeepLink } from '@/lib/routing/route';
 import { useTranslation } from '@/hooks/useTranslation';
+import ApiDotLogo from '@assets/api-dot-white.svg';
 
 export interface AppHeaderProps {
   title?: string;
@@ -65,6 +70,12 @@ export function AppHeader({
   const { user, isAuthenticated, isLoading, logout } = useAuthStore();
   const storeActiveWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const currentWorkspaceId = activeWorkspaceId ?? storeActiveWorkspaceId;
+
+  const updateStatus = useUpdateStore((s) => s.status);
+  const availableVersion = useUpdateStore((s) => s.availableVersion);
+  const isDesktopEnv = isDesktop();
+  const showUpdatePill = isDesktopEnv && updateStatus === 'available';
+  const { route } = useAppRoute();
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -136,10 +147,28 @@ export function AppHeader({
           <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2">
-          <span className="font-bold text-base tracking-tight text-white">{title}</span>
+          {title === 'ApiDot' ? (
+            <div className="flex items-center gap-2">
+              <ApiDotLogo className="h-6 w-auto shrink-0 text-white" aria-label="ApiDot" />
+              <span className="sr-only">ApiDot</span>
+            </div>
+          ) : (
+            <span className="font-bold text-base tracking-tight text-white">{title}</span>
+          )}
           <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-neutral-800 text-neutral-400">
             {formatDisplayVersion(APP_VERSION)}
           </span>
+          {showUpdatePill && (
+            <button
+              type="button"
+              onClick={() => onOpenSettings?.()}
+              aria-label={t('updater.updateAvailableAria')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 text-xs transition-colors cursor-pointer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" aria-hidden="true" />
+              <span>{t('updater.updatePill', { version: formatDisplayVersion(availableVersion || '') })}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -237,6 +266,19 @@ export function AppHeader({
             </div>
           )}
         </div>
+
+        {/* Web affordance: hand the current route over to the desktop app. */}
+        {!isDesktopEnv && (route.kind === 'workspace' || route.kind === 'request') && (
+          <a
+            href={toDeepLink(route)}
+            aria-label={t('header.openInDesktop')}
+            title={t('header.openInDesktop')}
+            data-testid="open-in-desktop"
+            className="p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+          >
+            <MonitorUp className="w-4 h-4" aria-hidden="true" />
+          </a>
+        )}
 
         <button
           type="button"

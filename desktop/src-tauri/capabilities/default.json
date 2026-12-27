@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for ApiDot desktop window",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "shell:default",
+    "fs:default",
+    "updater:default",
+    "process:default",
+    "deep-link:default"
+  ]
+}

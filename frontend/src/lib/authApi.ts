@@ -1,22 +1,15 @@
+import { apiFetch } from '@/lib/api/client';
+import { getSession, persistDeviceCredential } from '@/lib/api/session';
+import type { AuthUser, AuthWorkspace } from '@/lib/session/types';
+
+// Defined in `lib/session/types` so the session store can use them without
+// importing this module, which reaches the API client.
+export type { AuthUser, AuthWorkspace } from '@/lib/session/types';
+
 export interface AuthConfig {
   oidcEnabled: boolean;
   localAuthEnabled: boolean;
   providerName: string;
-}
-
-export interface AuthWorkspace {
-  id: string;
-  name: string;
-  role: string;
-}
-
-export interface AuthUser {
-  id: string;
-  email: string;
-  displayName: string;
-  isRoot: boolean;
-  locale?: string | null;
-  workspaces: AuthWorkspace[];
 }
 
 export type AuthConfigDto = AuthConfig;
@@ -53,21 +46,33 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 export async function getAuthConfig(): Promise<AuthConfig> {
-  const res = await fetch('/api/auth/config');
+  const res = await apiFetch('/api/auth/config');
   return handleResponse<AuthConfig>(res);
 }
 
 export async function loginLocal(email: string, password: string): Promise<AuthUser> {
-  const res = await fetch('/api/auth/local', {
+  // The stored key reuses this machine's device row; without it the body is the web request.
+  const deviceKey = getSession()?.deviceKey;
+  const body = deviceKey ? { email, password, deviceKey } : { email, password };
+
+  const res = await apiFetch('/api/auth/local', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(body),
   });
-  return handleResponse<AuthUser>(res);
+  const user = await handleResponse<AuthUser>(res);
+
+  // Self-hosted deployments receive the same device credential headers as the
+  // SSO exchange; on the web the helper is a no-op.
+  await persistDeviceCredential(res, {
+    userId: user.id,
+  });
+
+  return user;
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const res = await fetch('/api/auth/me');
+  const res = await apiFetch('/api/auth/me');
   if (res.status === 401) {
     return null;
   }
@@ -75,14 +80,32 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 }
 
 export async function logout(): Promise<void> {
-  const res = await fetch('/api/auth/logout', {
+  const res = await apiFetch('/api/auth/logout', {
     method: 'POST',
   });
   await handleResponse<{ message?: string }>(res);
 }
 
+/**
+ * Revokes the presented device token (logout, not operator revocation).
+ *
+ * The server clears the token hash and keeps the device row reusable. A 401
+ * means the token was already invalid: there is nothing left to revoke.
+ */
+export async function revokeDeviceToken(): Promise<void> {
+  const res = await apiFetch('/api/auth/device-token', {
+    method: 'DELETE',
+  });
+
+  if (res.status === 401 || res.status === 204) {
+    return;
+  }
+
+  await handleResponse<void>(res);
+}
+
 export async function patchUserLocale(locale: string): Promise<void> {
-  const res = await fetch('/api/auth/me/locale', {
+  const res = await apiFetch('/api/auth/me/locale', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ locale }),

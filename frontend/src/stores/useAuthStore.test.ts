@@ -6,6 +6,7 @@ import {
   INITIAL_AUTH_STATE,
 } from './useAuthStore';
 import { useI18nStore } from './useI18nStore';
+import { revokeDeviceSession } from '@/lib/desktop/deviceSession';
 
 vi.mock('@/lib/authApi', async () => {
   return {
@@ -13,8 +14,14 @@ vi.mock('@/lib/authApi', async () => {
     loginLocal: vi.fn(),
     getCurrentUser: vi.fn(),
     logout: vi.fn(),
+    revokeDeviceToken: vi.fn(),
   };
 });
+
+vi.mock('@/lib/desktop/deviceSession', () => ({
+  revokeDeviceSession: vi.fn().mockResolvedValue(undefined),
+  endDeviceSession: vi.fn().mockResolvedValue(undefined),
+}));
 
 const mockUser: AuthUser = {
   id: 'usr-123',
@@ -202,6 +209,24 @@ describe('useAuthStore', () => {
       expect(state.isLoading).toBe(false);
       expect(state.error).toBe('Invalid email or password.');
     });
+
+    it('loginDesktopSso sets user, isAuthenticated and initializes user locale', () => {
+      const userWithLocale: AuthUser = {
+        ...mockUser,
+        locale: 'pt-BR',
+      };
+      const initSpy = vi.spyOn(useI18nStore.getState(), 'initFromUser');
+
+      useAuthStore.getState().loginDesktopSso(userWithLocale);
+
+      const state = useAuthStore.getState();
+      expect(state.user).toEqual(userWithLocale);
+      expect(state.isAuthenticated).toBe(true);
+      expect(state.isLoading).toBe(false);
+      expect(state.error).toBeNull();
+      expect(initSpy).toHaveBeenCalledWith('pt-BR');
+      initSpy.mockRestore();
+    });
   });
 
   describe('5. logout', () => {
@@ -224,6 +249,26 @@ describe('useAuthStore', () => {
       expect(state.isAuthenticated).toBe(false);
       expect(state.isLoading).toBe(false);
       expect(state.error).toBeNull();
+    });
+
+    it('signs the desktop session out before the cookie logout', async () => {
+      useAuthStore.setState({
+        user: mockUser,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+
+      vi.mocked(authApi.logout).mockResolvedValueOnce();
+      vi.mocked(revokeDeviceSession).mockResolvedValueOnce();
+
+      await useAuthStore.getState().logout();
+
+      expect(revokeDeviceSession).toHaveBeenCalledTimes(1);
+      expect(authApi.logout).toHaveBeenCalledTimes(1);
+      expect(
+        vi.mocked(revokeDeviceSession).mock.invocationCallOrder[0]
+      ).toBeLessThan(vi.mocked(authApi.logout).mock.invocationCallOrder[0]);
     });
 
     it('clears user state even when logout request throws error', async () => {
@@ -259,6 +304,33 @@ describe('useAuthStore', () => {
       useAuthStore.getState().reset();
 
       expect(useAuthStore.getState()).toMatchObject(INITIAL_AUTH_STATE);
+    });
+
+    it('clears the pending route on reset', () => {
+      useAuthStore.getState().setPendingRoute({ kind: 'workspace', workspaceId: 'ws-1' });
+
+      useAuthStore.getState().reset();
+
+      expect(useAuthStore.getState().pendingRoute).toBeNull();
+    });
+  });
+
+  describe('7. pendingRoute', () => {
+    it('starts as null and is not part of the persisted initial state', () => {
+      useAuthStore.setState({ pendingRoute: null });
+
+      expect(useAuthStore.getState().pendingRoute).toBeNull();
+      expect(INITIAL_AUTH_STATE).not.toHaveProperty('pendingRoute');
+    });
+
+    it('stores and clears a route', () => {
+      const route = { kind: 'request' as const, workspaceId: 'ws-1', requestId: 'req-1' };
+
+      useAuthStore.getState().setPendingRoute(route);
+      expect(useAuthStore.getState().pendingRoute).toEqual(route);
+
+      useAuthStore.getState().setPendingRoute(null);
+      expect(useAuthStore.getState().pendingRoute).toBeNull();
     });
   });
 });

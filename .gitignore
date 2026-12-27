@@ -5,6 +5,8 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
 
 # User-specific files
 *.rsuser
@@ -295,6 +297,7 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+.next/
 
 # Visual Studio 6 build log
 *.plg
@@ -497,3 +500,5 @@ web/tsconfig.tsbuildinfo
 frontend/tsconfig.tsbuildinfo
 *.tsbuildinfo
 
+# Local dev database created by the default connection string
+backend/src/ApiDot.Server/apidot.db

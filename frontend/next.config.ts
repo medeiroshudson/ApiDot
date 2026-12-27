@@ -37,15 +37,43 @@ function loadRootDotEnv() {
 
 loadRootDotEnv();
 
+// The desktop bundle ships the Next app as static files (no Node server).
+// Set NEXT_DESKTOP_EXPORT=1 to emit a trimmed static export; the default
+// remains the standalone server build used by Docker and local development.
+const isDesktopExport = process.env.NEXT_DESKTOP_EXPORT === '1';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
+  output: isDesktopExport ? 'export' : 'standalone',
+  ...(isDesktopExport ? { images: { unoptimized: true } } : {}),
   reactCompiler: true,
+  turbopack: {
+    root: path.resolve(__dirname, '..'),
+    rules: {
+      '*.svg': {
+        loaders: [path.resolve(__dirname, 'loaders/svg-react-loader.cjs')],
+        as: '*.js',
+      },
+    },
+  },
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.svg$/i,
+      use: [path.resolve(__dirname, 'loaders/svg-react-loader.cjs')],
+    });
+    return config;
+  },
   async rewrites() {
+    // Static export has no server to apply rewrites; the desktop shell talks to
+    // the agent over its own transport instead of /api proxies.
+    if (isDesktopExport) {
+      return [];
+    }
+
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.API_BASE_URL || 'http://127.0.0.1:5000'}/api/:path*`,
+        destination: `${process.env.API_BASE_URL || 'http://127.0.0.1:5181'}/api/:path*`,
       },
       {
         source: '/signin-oidc',

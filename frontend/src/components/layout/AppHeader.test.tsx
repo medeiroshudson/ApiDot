@@ -1,18 +1,23 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AppHeader } from './AppHeader';
 import { APP_VERSION, formatDisplayVersion } from '@/lib/version';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { useRequestStore } from '@/stores/useRequestStore';
+import { useUpdateStore } from '@/stores/useUpdateStore';
 import { useI18nStore } from '@/stores/useI18nStore';
 
 const mockReplace = vi.fn();
+const mockParams: { current: Record<string, string | string[] | undefined> } = { current: {} };
+const mockPathname = { current: '/' };
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     replace: mockReplace,
     push: vi.fn(),
   }),
+  useParams: () => mockParams.current,
+  usePathname: () => mockPathname.current,
 }));
 
 describe('AppHeader', () => {
@@ -27,9 +32,23 @@ describe('AppHeader', () => {
         text: async () => '',
       })
     );
+    delete (window as any).__TAURI__;
+    delete (window as any).__TAURI_INTERNALS__;
+    useUpdateStore.getState().reset();
     useAuthStore.getState().reset();
     useWorkspaceStore.getState().reset();
     useI18nStore.setState({ locale: 'en-US' });
+    mockParams.current = {};
+    mockPathname.current = '/';
+    window.history.replaceState(null, '', '/');
+  });
+
+  afterEach(() => {
+    cleanup();
+    delete (window as any).__TAURI__;
+    delete (window as any).__TAURI_INTERNALS__;
+    useUpdateStore.getState().reset();
+    window.history.replaceState(null, '', '/');
   });
   it('renders workspace title and default fallback', () => {
     const { rerender } = render(<AppHeader title="My Custom Workspace" />);
@@ -365,6 +384,145 @@ describe('AppHeader', () => {
       expect(screen.getByRole('button', { name: 'Global Settings' })).toBeInTheDocument();
       expect(screen.getByText('Language')).toBeInTheDocument();
       expect(toggleBtn).toHaveTextContent(/english/i);
+    });
+  });
+
+  describe('Open in desktop', () => {
+    it('is hidden inside the desktop shell', () => {
+      (window as any).__TAURI__ = {};
+      window.history.replaceState(null, '', '/#/workspace/ws-d/request/req-d');
+
+      render(<AppHeader />);
+
+      expect(screen.queryByTestId('open-in-desktop')).toBeNull();
+    });
+
+    it('is hidden on the web home route', () => {
+      render(<AppHeader />);
+
+      expect(screen.queryByTestId('open-in-desktop')).toBeNull();
+    });
+
+    it('links a request route to its apidot deep link', () => {
+      mockParams.current = { workspaceId: 'ws-1', requestId: 'req-1' };
+
+      render(<AppHeader />);
+
+      const link = screen.getByRole('link', { name: 'Open in desktop app' });
+      expect(link).toHaveAttribute('href', 'apidot://workspace/ws-1/request/req-1');
+      expect(link).toHaveAttribute('aria-label', 'Open in desktop app');
+      expect(link).toHaveAttribute('title', 'Open in desktop app');
+      expect(link.tagName).toBe('A');
+    });
+
+    it('links a workspace route to its apidot deep link with encoded ids', () => {
+      mockParams.current = { workspaceId: 'ws 1' };
+
+      render(<AppHeader />);
+
+      const link = screen.getByTestId('open-in-desktop');
+      expect(link).toHaveAttribute('href', 'apidot://workspace/ws%201');
+    });
+
+    it('is localised in pt-BR', () => {
+      useI18nStore.setState({ locale: 'pt-BR' });
+      mockParams.current = { workspaceId: 'ws-1' };
+
+      render(<AppHeader />);
+
+      const link = screen.getByTestId('open-in-desktop');
+      expect(link).toHaveAttribute('aria-label', 'Abrir no aplicativo desktop');
+    });
+  });
+
+  describe('Desktop Auto-Update Pill', () => {
+    it('renders update pill when isDesktop is true and update status is available', () => {
+      (window as any).__TAURI__ = {};
+      useUpdateStore.setState({ status: 'available', availableVersion: '0.6.0' });
+      const onOpenSettings = vi.fn();
+
+      act(() => {
+        render(<AppHeader onOpenSettings={onOpenSettings} />);
+      });
+      expect(screen.getByText(/v0.6.0/i)).toBeInTheDocument();
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /update available/i }));
+      });
+      expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not render update pill when isDesktop is false even if update is available', () => {
+      delete (window as any).__TAURI__;
+      delete (window as any).__TAURI_INTERNALS__;
+      useUpdateStore.setState({ status: 'available', availableVersion: '0.6.0' });
+
+      act(() => {
+        render(<AppHeader onOpenSettings={vi.fn()} />);
+      });
+      expect(screen.queryByRole('button', { name: /update available/i })).toBeNull();
+      expect(screen.queryByText(/v0.6.0/i)).toBeNull();
+    });
+
+    it('does not render update pill when isDesktop is true but status is not available', () => {
+      (window as any).__TAURI__ = {};
+      const nonAvailableStatuses = [
+        'idle',
+        'checking',
+        'up-to-date',
+        'downloading',
+        'ready-to-restart',
+        'error',
+      ] as const;
+
+      for (const status of nonAvailableStatuses) {
+        useUpdateStore.setState({ status, availableVersion: '0.6.0' });
+        let unmountFn: () => void = () => {};
+        act(() => {
+          const { unmount } = render(<AppHeader onOpenSettings={vi.fn()} />);
+          unmountFn = unmount;
+        });
+        expect(screen.queryByRole('button', { name: /update available/i })).toBeNull();
+        act(() => {
+          unmountFn();
+        });
+      }
+    });
+
+    it('renders update pill dynamically when status transitions to available while mounted', () => {
+      (window as any).__TAURI__ = {};
+      useUpdateStore.setState({ status: 'idle', availableVersion: null });
+
+      act(() => {
+        render(<AppHeader onOpenSettings={vi.fn()} />);
+      });
+      expect(screen.queryByRole('button', { name: /update available/i })).toBeNull();
+
+      act(() => {
+        useUpdateStore.setState({ status: 'available', availableVersion: '0.6.0' });
+      });
+
+      expect(screen.getByRole('button', { name: /update available/i })).toBeInTheDocument();
+      expect(screen.getByText(/v0.6.0/i)).toBeInTheDocument();
+    });
+
+    it('renders localized update pill in pt-BR', () => {
+      useI18nStore.setState({ locale: 'pt-BR' });
+      (window as any).__TAURI__ = {};
+      useUpdateStore.setState({ status: 'available', availableVersion: '0.6.0' });
+      const onOpenSettings = vi.fn();
+
+      act(() => {
+        render(<AppHeader onOpenSettings={onOpenSettings} />);
+      });
+      const pill = screen.getByRole('button', { name: /atualização disponível/i });
+      expect(pill).toBeInTheDocument();
+      expect(screen.getByText(/atualização disponível: v0.6.0/i)).toBeInTheDocument();
+
+      act(() => {
+        fireEvent.click(pill);
+      });
+      expect(onOpenSettings).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -17,13 +17,19 @@ import {
   EyeOff,
   Loader2,
   ShieldAlert,
+  Download,
 } from 'lucide-react';
 import { useDeviceStore } from '@/stores/useDeviceStore';
 import { useLayoutStore } from '@/stores/useLayoutStore';
+import { useUpdateStore } from '@/stores/useUpdateStore';
+import { isDesktop } from '@/lib/desktop/runtime';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { Locale } from '@/i18n';
 import { AgentDeviceDto } from '@/lib/deviceApi';
 import { APP_VERSION, formatDisplayVersion } from '@/lib/version';
+import { getApiBase } from '@/lib/api/base';
+import { getSession } from '@/lib/api/session';
+import { useAuthStore } from '@/stores/useAuthStore';
 
 export type SettingsTab = 'agents' | 'general';
 
@@ -65,6 +71,9 @@ export function GlobalSettingsModal({
   // Device Store
   const devices = useDeviceStore((s) => s.devices);
   const activeDeviceId = useDeviceStore((s) => s.activeDeviceId);
+  const globalDefaultTarget = useDeviceStore((s) => s.globalDefaultTarget);
+  const globalDefaultDeviceId = useDeviceStore((s) => s.globalDefaultDeviceId);
+  const setGlobalTargetAndDevice = useDeviceStore((s) => s.setGlobalTargetAndDevice);
   const isLoading = useDeviceStore((s) => s.isLoading);
   const storeError = useDeviceStore((s) => s.error);
   const fetchDevices = useDeviceStore((s) => s.fetchDevices);
@@ -80,6 +89,19 @@ export function GlobalSettingsModal({
   const resetSidebarWidth = useLayoutStore((s) => s.resetSidebarWidth);
   const requestResponseRatio = useLayoutStore((s) => s.requestResponseRatio);
   const resetRequestResponseRatio = useLayoutStore((s) => s.resetRequestResponseRatio);
+
+  // Update Store
+  const updateStatus = useUpdateStore((s) => s.status);
+  const availableVersion = useUpdateStore((s) => s.availableVersion);
+  const progressPercent = useUpdateStore((s) => s.progressPercent);
+  const downloadedBytes = useUpdateStore((s) => s.downloadedBytes);
+  const totalBytes = useUpdateStore((s) => s.totalBytes);
+  const updateErrorMessage = useUpdateStore((s) => s.errorMessage);
+  const releaseNotes = useUpdateStore((s) => s.releaseNotes);
+  const checkForUpdates = useUpdateStore((s) => s.checkForUpdates);
+  const downloadAndInstall = useUpdateStore((s) => s.downloadAndInstall);
+  const restartAndApply = useUpdateStore((s) => s.restartAndApply);
+  const resetUpdate = useUpdateStore((s) => s.reset);
 
   // Refs for accessibility & focus trapping
   const modalContentRef = useRef<HTMLDivElement>(null);
@@ -101,7 +123,7 @@ export function GlobalSettingsModal({
     if (isOpen) {
       previousActiveElementRef.current = (document.activeElement as HTMLElement) || null;
       if (defaultTab) {
-        setActiveTab(defaultTab);
+        setActiveTab((prev) => (prev !== defaultTab ? defaultTab : prev));
       }
     } else {
       setIsCreateDialogOpen(false);
@@ -196,6 +218,9 @@ export function GlobalSettingsModal({
     return 'http://localhost:5000';
   }, []);
 
+  // Device id of this machine (from the desktop session), if signed in.
+  const currentDeviceId = getSession()?.deviceId ?? null;
+
   const copyToClipboard = async (text: string, onSuccess: () => void) => {
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -281,6 +306,18 @@ export function GlobalSettingsModal({
       if (activeDeviceId === device.id) {
         setActiveDeviceId(null);
       }
+
+      // Revoking this machine also ends the UI session: the token is gone, so
+      // the logout path revokes (idempotent), disconnects the sidecar and
+      // clears the local session.
+      const session = getSession();
+      if (session?.deviceId && session.deviceId.toLowerCase() === device.id.toLowerCase()) {
+        try {
+          await useAuthStore.getState().logout();
+        } catch {
+          // The session is already unusable; logout errors must not keep it.
+        }
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -289,6 +326,25 @@ export function GlobalSettingsModal({
       setActionError(message);
     } finally {
       setActionInProgressId(null);
+    }
+  };
+
+  const currentGlobalTargetValue = useMemo(() => {
+    if (globalDefaultTarget === 'Server') return 'server';
+    if (globalDefaultTarget === 'Agent' && globalDefaultDeviceId) {
+      return `device:${globalDefaultDeviceId}`;
+    }
+    return 'active_device';
+  }, [globalDefaultTarget, globalDefaultDeviceId]);
+
+  const handleGlobalTargetChange = (val: string) => {
+    if (val === 'server') {
+      setGlobalTargetAndDevice('Server', null);
+    } else if (val === 'active_device') {
+      setGlobalTargetAndDevice('Agent', null);
+    } else if (val.startsWith('device:')) {
+      const devId = val.replace('device:', '');
+      setGlobalTargetAndDevice('Agent', devId);
     }
   };
 
@@ -444,20 +500,213 @@ export function GlobalSettingsModal({
                     </select>
                   </div>
 
-                  {/* Versão da Aplicação */}
+                  {isDesktop() && (
+                    <div className="flex items-center justify-between p-3.5 sm:p-4">
+                      <span className="font-semibold text-white">{t('settings.server')}</span>
+                      <span className="text-neutral-400">{getApiBase()}</span>
+                    </div>
+                  )}
+
+                  {/* Default Execution Target */}
                   <div className="flex items-center justify-between p-3.5 sm:p-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-semibold text-white">
-                        {t('settings.appVersion')}
-                      </span>
-                      <span className="text-neutral-400">
-                        {t('settings.appVersionDesc')}
+                      <span className="font-semibold text-white">{t('settings.defaultTarget')}</span>
+                      <span className="text-neutral-400">{t('settings.defaultTargetDesc')}</span>
+                    </div>
+                    <select
+                      id="global-default-target-select"
+                      aria-label={t('settings.defaultTarget')}
+                      value={currentGlobalTargetValue}
+                      onChange={(e) => handleGlobalTargetChange(e.target.value)}
+                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer hover:border-neutral-700 transition-colors max-w-[220px] truncate"
+                    >
+                      <option value="active_device">{t('settings.targetActiveDevice')}</option>
+                      <option value="server">{t('settings.targetServer')}</option>
+                      {devices
+                        .filter((d) => !d.isRevoked)
+                        .map((d) => (
+                          <option key={d.id} value={`device:${d.id}`}>
+                            {d.name} {d.isOnline ? '(Online)' : '(Offline)'}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  {!isDesktop() ? (
+                    <div className="flex items-center justify-between p-3.5 sm:p-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-semibold text-white">
+                          {t('settings.appVersion')}
+                        </span>
+                        <span className="text-neutral-400">
+                          {t('settings.appVersionDesc')}
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-neutral-900 border border-neutral-800 text-blue-400">
+                        ApiDot {formatDisplayVersion(APP_VERSION)} • {t('settings.stable')}
                       </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-neutral-900 border border-neutral-800 text-blue-400">
-                      ApiDot {formatDisplayVersion(APP_VERSION)} • {t('settings.stable')}
-                    </span>
-                  </div>
+                  ) : updateStatus === 'available' ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-blue-950/20 border-l-2 border-blue-500">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white">
+                            {t('updater.updateAvailable')}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/20 border border-blue-500/30 text-blue-300">
+                            {formatDisplayVersion(availableVersion || '')}
+                          </span>
+                        </div>
+                        <span className="text-neutral-400">
+                          {releaseNotes || t('updater.releaseNotesSummary')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void downloadAndInstall()}
+                        className="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm self-start sm:self-auto"
+                      >
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{t('updater.downloadAndInstall')}</span>
+                      </button>
+                    </div>
+                  ) : updateStatus === 'downloading' ? (
+                    <div className="flex flex-col gap-2.5 p-3.5 sm:p-4 bg-neutral-950/50">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 text-blue-400 animate-spin" aria-hidden="true" />
+                          <span className="font-semibold text-white">
+                            {t('updater.downloading', { version: formatDisplayVersion(availableVersion || '') })}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono text-xs font-semibold text-blue-400" data-testid="download-progress-percent">
+                            {Math.round(progressPercent)}%
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => resetUpdate()}
+                            className="h-6 px-2 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-[11px] transition-colors cursor-pointer"
+                          >
+                            {t('updater.cancel')}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        role="progressbar"
+                        aria-valuenow={Math.round(progressPercent)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={t('updater.downloading', { version: formatDisplayVersion(availableVersion || '') })}
+                        className="w-full h-2 bg-neutral-800 rounded-full overflow-hidden"
+                      >
+                        <div
+                          className="bg-blue-500 h-full rounded-full transition-all duration-300"
+                          style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-neutral-400">
+                        <span>{t('updater.verifyingSignature')}</span>
+                        {totalBytes && totalBytes > 0 && (
+                          <span>
+                            {(downloadedBytes / (1024 * 1024)).toFixed(1)} / {(totalBytes / (1024 * 1024)).toFixed(1)} MB
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ) : updateStatus === 'ready-to-restart' ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-emerald-950/20 border-l-2 border-emerald-500">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                          <span className="font-semibold text-white">
+                            {t('updater.downloadComplete')}
+                          </span>
+                        </div>
+                        <span className="text-neutral-400">
+                          {t('updater.readyToRestartDesc')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void restartAndApply()}
+                        className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm self-start sm:self-auto"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{t('updater.restartNow')}</span>
+                      </button>
+                    </div>
+                  ) : updateStatus === 'error' ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-red-950/20 border-l-2 border-red-500">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2 text-red-400">
+                          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
+                          <span className="font-semibold">
+                            {t('updater.updateFailed')}
+                          </span>
+                        </div>
+                        <span className="text-neutral-400">
+                          {updateErrorMessage === 'errorCheck' ? t('updater.errorCheck') : (updateErrorMessage || t('updater.errorCheck'))}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={() => void checkForUpdates(true)}
+                          className="h-8 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{t('updater.retry')}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white">
+                            {t('settings.appVersion')}
+                          </span>
+                          <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-neutral-900 border border-neutral-800 text-blue-400">
+                            ApiDot {formatDisplayVersion(APP_VERSION)} • {t('settings.stable')}
+                          </span>
+                        </div>
+                        <span className="text-neutral-400">
+                          {updateStatus === 'checking'
+                            ? t('updater.checking')
+                            : updateStatus === 'up-to-date'
+                              ? t('updater.upToDateDesc')
+                              : t('settings.appVersionDesc')}
+                        </span>
+                        {updateStatus === 'up-to-date' && (
+                          <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 mt-0.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t('updater.upToDate')}</span>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void checkForUpdates(true)}
+                        disabled={updateStatus === 'checking'}
+                        className="h-8 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed text-neutral-200 hover:text-white transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                      >
+                        {updateStatus === 'checking' ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                            <span>{t('updater.checking')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t('updater.checkNow')}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
 
                   {/* Tema Visual */}
                   <div className="flex items-center justify-between p-3.5 sm:p-4">
@@ -496,7 +745,7 @@ export function GlobalSettingsModal({
                     </div>
                   </div>
 
-                  {/* Divisão Requisição / Resposta */}
+                  {/* Request / Response Split */}
                   <div className="flex items-center justify-between p-3.5 sm:p-4">
                     <div className="flex flex-col gap-0.5">
                       <span className="font-semibold text-white">{t('settings.requestResponseRatio')}</span>
@@ -518,7 +767,7 @@ export function GlobalSettingsModal({
                     </div>
                   </div>
 
-                  {/* Timeout de Execução */}
+                  {/* Execution Timeout */}
                   <div className="flex items-center justify-between p-3.5 sm:p-4">
                     <div className="flex flex-col gap-0.5">
                       <span className="font-semibold text-white">{t('settings.executionTimeout')}</span>
@@ -607,6 +856,11 @@ export function GlobalSettingsModal({
                         const isThisActive = activeDeviceId === device.id;
                         const isBusy = actionInProgressId === device.id;
 
+                        const isCurrentDevice = Boolean(
+                          currentDeviceId &&
+                            currentDeviceId.toLowerCase() === device.id.toLowerCase()
+                        );
+
                         return (
                           <div
                             key={device.id}
@@ -636,6 +890,15 @@ export function GlobalSettingsModal({
                                   <span className="font-semibold text-white text-xs">
                                     {device.name}
                                   </span>
+
+                                  {isCurrentDevice && (
+                                    <span
+                                      data-testid={`current-device-badge-${device.id}`}
+                                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20"
+                                    >
+                                      {t('settings.currentDeviceBadge')}
+                                    </span>
+                                  )}
 
                                   {/* Status indicator */}
                                   {device.isRevoked ? (

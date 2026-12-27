@@ -5,6 +5,17 @@ import LoginPage from './page';
 import { useAuthStore, INITIAL_AUTH_STATE } from '@/stores/useAuthStore';
 import { AuthConfig, AuthUser } from '@/lib/authApi';
 import * as authApi from '@/lib/authApi';
+import * as desktopAuth from '@/lib/desktop/desktopAuth';
+
+vi.mock('@/lib/desktop/desktopAuth', () => ({
+  startDesktopSsoFlow: vi.fn(),
+}));
+
+vi.mock('@/lib/desktop/session', () => ({
+  loadDesktopSession: vi.fn().mockResolvedValue(null),
+  saveDesktopSession: vi.fn().mockResolvedValue(undefined),
+  clearDesktopSession: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock('@/lib/authApi', async () => {
   return {
@@ -50,6 +61,8 @@ const mockConfigDisabled: AuthConfig = {
 describe('LoginPage (/login)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete (window as any).__TAURI__;
+    delete (window as any).__TAURI_INTERNALS__;
     vi.mocked(authApi.getAuthConfig).mockResolvedValue(mockConfigEnabled);
     useAuthStore.setState({
       ...INITIAL_AUTH_STATE,
@@ -57,6 +70,7 @@ describe('LoginPage (/login)', () => {
       isAuthenticated: false,
       config: mockConfigEnabled,
       error: null,
+      pendingRoute: null,
     });
   });
 
@@ -68,7 +82,8 @@ describe('LoginPage (/login)', () => {
     it('renders ApiDot branding and motto', () => {
       render(<LoginPage />);
 
-      expect(screen.getByText(/⚡ ApiDot/i)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: /ApiDot/i })).toBeInTheDocument();
+      expect(screen.getByText('ApiDot')).toBeInTheDocument();
       expect(screen.getByText(/Test and debug any API, anywhere/i)).toBeInTheDocument();
     });
   });
@@ -306,6 +321,200 @@ describe('LoginPage (/login)', () => {
 
       await waitFor(() => {
         expect(fetchConfigSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Desktop SSO Flow', () => {
+    beforeEach(() => {
+      (window as any).__TAURI__ = { core: { invoke: vi.fn() } };
+    });
+
+    it('renders SSO button as standard button without href in desktop environment', () => {
+      render(<LoginPage />);
+
+      const ssoButton = screen.getByRole('button', { name: /sign in with sso/i });
+      expect(ssoButton).toBeInTheDocument();
+      expect(ssoButton).not.toHaveAttribute('href');
+    });
+
+    it('triggers startDesktopSsoFlow, displays waiting state with spinner and cancel button', async () => {
+      let resolveFlow: (val: any) => void = () => {};
+      const pendingPromise = new Promise((resolve) => {
+        resolveFlow = resolve;
+      });
+      vi.mocked(desktopAuth.startDesktopSsoFlow).mockReturnValue(pendingPromise as any);
+
+      render(<LoginPage />);
+
+      const ssoButton = screen.getByRole('button', { name: /sign in with sso/i });
+      fireEvent.click(ssoButton);
+
+      await waitFor(() => {
+        expect(desktopAuth.startDesktopSsoFlow).toHaveBeenCalledWith({
+          returnUrl: '/',
+          signal: expect.any(AbortSignal),
+        });
+      });
+
+      // Waiting state should be rendered
+      expect(screen.getByText(/waiting for authentication in your browser\.\.\./i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
+
+      // Resolve successfully
+      resolveFlow({ success: true, user: mockUser });
+
+      await waitFor(() => {
+        expect(mockReplace).toHaveBeenCalledWith('/');
+      });
+    });
+
+    it('calls loginDesktopSso and redirects to returnUrl on successful desktop SSO authentication', async () => {
+      window.history.pushState({}, '', '/login?returnUrl=/workspace/ws-target');
+      const loginDesktopSsoSpy = vi.fn();
+      useAuthStore.setState({ loginDesktopSso: loginDesktopSsoSpy });
+
+      vi.mocked(desktopAuth.startDesktopSsoFlow).mockResolvedValue({
+        success: true,
+        user: mockUser,
+      });
+
+      render(<LoginPage />);
+
+      const ssoButton = screen.getByRole('button', { name: /sign in with sso/i });
+      fireEvent.click(ssoButton);
+
+      await waitFor(() => {
+        expect(loginDesktopSsoSpy).toHaveBeenCalledWith(mockUser);
+        expect(mockReplace).toHaveBeenCalledWith('/workspace/ws-target');
+      });
+
+      window.history.pushState({}, '', '/login');
+    });
+
+    it('allows cancelling waiting state and restores SSO button', async () => {
+      let capturedSignal: AbortSignal | undefined;
+      vi.mocked(desktopAuth.startDesktopSsoFlow).mockImplementation(async (opts) => {
+        capturedSignal = opts?.signal;
+        return new Promise(() => {});
+      });
+
+      render(<LoginPage />);
+
+      const ssoButton = screen.getByRole('button', { name: /sign in with sso/i });
+      fireEvent.click(ssoButton);
+
+      await waitFor(() => {
+        expect(screen.getByText(/waiting for authentication in your browser\.\.\./i)).toBeInTheDocument();
+      });
+
+      const cancelButton = screen.getByRole('button', { name: /cancel/i });
+      fireEvent.click(cancelButton);
+
+      await waitFor(() => {
+        expect(screen.queryByText(/waiting for authentication in your browser\.\.\./i)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /sign in with sso/i })).toBeInTheDocument();
+      });
+
+      expect(capturedSignal?.aborted).toBe(true);
+    });
+
+    it('displays error banner when desktop SSO flow fails and resets waiting state', async () => {
+      vi.mocked(desktopAuth.startDesktopSsoFlow).mockResolvedValue({
+        success: false,
+        error: 'Authentication timed out. Please try again.',
+      });
+
+      render(<LoginPage />);
+
+      const ssoButton = screen.getByRole('button', { name: /sign in with sso/i });
+      fireEvent.click(ssoButton);
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+        expect(screen.getByText('Authentication timed out. Please try again.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /sign in with sso/i })).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Pending route resume', () => {
+    const pendingRequest = {
+      kind: 'request' as const,
+      workspaceId: 'ws-1',
+      requestId: 'req 9',
+    };
+
+    const submitLocalCredentials = () => {
+      fireEvent.change(screen.getByLabelText(/email|e-?mail/i), {
+        target: { value: 'dev@apidot.dev' },
+      });
+      fireEvent.change(screen.getByLabelText(/password|senha/i), {
+        target: { value: 'secret123' },
+      });
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: /sign in with local credentials|entrar com credenciais locais/i,
+        })
+      );
+    };
+
+    it('keeps the pending route while the login screen is shown', () => {
+      useAuthStore.getState().setPendingRoute(pendingRequest);
+
+      render(<LoginPage />);
+
+      expect(useAuthStore.getState().pendingRoute).toEqual(pendingRequest);
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it('navigates to the pending hash route after a desktop login and clears it', async () => {
+      (window as any).__TAURI_INTERNALS__ = {};
+      useAuthStore.getState().setPendingRoute(pendingRequest);
+      useAuthStore.setState({ loginLocal: vi.fn().mockResolvedValue(mockUser) });
+
+      render(<LoginPage />);
+      submitLocalCredentials();
+
+      await waitFor(() => {
+        expect(mockReplace).toHaveBeenCalledWith('/#/workspace/ws-1/request/req%209');
+      });
+
+      expect(useAuthStore.getState().pendingRoute).toBeNull();
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+    });
+
+    it('consumes the pending route once when the session is already authenticated', () => {
+      (window as any).__TAURI_INTERNALS__ = {};
+      useAuthStore.getState().setPendingRoute({ kind: 'workspace', workspaceId: 'ws-1' });
+      useAuthStore.setState({ isAuthenticated: true });
+
+      const { rerender } = render(<LoginPage />);
+
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith('/#/workspace/ws-1');
+      expect(useAuthStore.getState().pendingRoute).toBeNull();
+
+      rerender(<LoginPage />);
+
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores the pending route on the web and keeps the returnUrl behaviour', async () => {
+      useAuthStore.getState().setPendingRoute({ kind: 'workspace', workspaceId: 'ws-1' });
+      useAuthStore.setState({ loginLocal: vi.fn().mockResolvedValue(mockUser) });
+
+      render(<LoginPage />);
+      submitLocalCredentials();
+
+      await waitFor(() => {
+        expect(mockReplace).toHaveBeenCalledWith('/');
+      });
+
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+      expect(useAuthStore.getState().pendingRoute).toEqual({
+        kind: 'workspace',
+        workspaceId: 'ws-1',
       });
     });
   });

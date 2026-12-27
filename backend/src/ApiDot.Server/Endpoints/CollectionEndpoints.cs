@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace ApiDot.Server.Endpoints;
 
@@ -22,6 +23,7 @@ public static class CollectionEndpoints
             CreateCollectionRequest? request,
             ApiDotDbContext db,
             ICurrentUserContext currentUserContext,
+            IConfiguration configuration,
             CancellationToken cancellationToken) =>
         {
             if (request is null)
@@ -58,11 +60,27 @@ public static class CollectionEndpoints
                     detail: $"Workspace with ID '{request.WorkspaceId}' was not found.");
             }
 
+            if (request.TargetDeviceId.HasValue)
+            {
+                var targetDevice = await db.AgentDevices
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(d => d.Id == request.TargetDeviceId.Value, cancellationToken);
+
+                if (!AgentDeviceAuthorization.HasAccess(targetDevice, currentUserContext, configuration))
+                {
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status400BadRequest,
+                        title: "Invalid Target Device",
+                        detail: $"You do not have permission to use device '{request.TargetDeviceId.Value}'.");
+                }
+            }
+
             var collection = new Collection
             {
                 Name = trimmedName,
                 WorkspaceId = request.WorkspaceId,
-                DefaultTarget = request.DefaultTarget
+                DefaultTarget = request.DefaultTarget,
+                TargetDeviceId = request.TargetDeviceId
             };
 
             db.Collections.Add(collection);
@@ -74,7 +92,8 @@ public static class CollectionEndpoints
                 collection.DefaultTarget,
                 collection.OpenApiSpecUrl,
                 [],
-                []);
+                [],
+                collection.TargetDeviceId);
 
             return Results.Created($"/api/collections/{collection.Id}", dto);
         });
@@ -85,6 +104,7 @@ public static class CollectionEndpoints
             ApiDotDbContext db,
             IWorkspaceTreeBuilder treeBuilder,
             ICurrentUserContext currentUserContext,
+            IConfiguration configuration,
             CancellationToken cancellationToken) =>
         {
             if (request is null)
@@ -123,8 +143,24 @@ public static class CollectionEndpoints
                     detail: $"Collection with ID '{id}' was not found.");
             }
 
+            if (request.TargetDeviceId.HasValue)
+            {
+                var targetDevice = await db.AgentDevices
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(d => d.Id == request.TargetDeviceId.Value, cancellationToken);
+
+                if (!AgentDeviceAuthorization.HasAccess(targetDevice, currentUserContext, configuration))
+                {
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status400BadRequest,
+                        title: "Invalid Target Device",
+                        detail: $"You do not have permission to use device '{request.TargetDeviceId.Value}'.");
+                }
+            }
+
             collection.Name = trimmedName;
             collection.DefaultTarget = request.DefaultTarget;
+            collection.TargetDeviceId = request.TargetDeviceId;
 
             await db.SaveChangesAsync(cancellationToken);
 

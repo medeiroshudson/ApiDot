@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { WorkspaceShell } from './WorkspaceShell';
 import { WorkspaceTreeDto, WorkspaceDto } from '@/lib/treeApi';
@@ -8,11 +8,14 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { useEnvironmentStore } from '@/stores/useEnvironmentStore';
 import { useRequestStore } from '@/stores/useRequestStore';
 import { useDeviceStore } from '@/stores/useDeviceStore';
+import { useUpdateStore } from '@/stores/useUpdateStore';
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
 
 vi.mock('next/navigation', () => ({
+  useParams: () => ({}),
+  usePathname: () => '/',
   useRouter: () => ({
     push: mockPush,
     replace: mockReplace,
@@ -54,14 +57,21 @@ const mockWorkspaces: WorkspaceDto[] = [
   { id: 'ws-other', name: 'Other Workspace', createdAtUtc: '2026-10-27T00:00:00Z' },
 ];
 
+const originalCheckForUpdates = useUpdateStore.getState().checkForUpdates;
+
 describe('WorkspaceShell', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete (window as any).__TAURI__;
+    delete (window as any).__TAURI_INTERNALS__;
+    window.history.replaceState(null, '', '/');
     useLayoutStore.setState(INITIAL_LAYOUT_STATE);
     useWorkspaceStore.getState().reset();
     useEnvironmentStore.getState().reset();
     useRequestStore.getState().reset();
     useDeviceStore.getState().reset();
+    useUpdateStore.getState().reset();
+    useUpdateStore.setState({ checkForUpdates: originalCheckForUpdates });
 
     useWorkspaceStore.setState({
       workspaces: mockWorkspaces,
@@ -94,6 +104,11 @@ describe('WorkspaceShell', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
+    cleanup();
+    delete (window as any).__TAURI__;
+    delete (window as any).__TAURI_INTERNALS__;
+    useUpdateStore.setState({ checkForUpdates: originalCheckForUpdates });
   });
 
   it('renders AppHeader, CollectionTree sidebar, PanelSplitter and children', async () => {
@@ -146,6 +161,28 @@ describe('WorkspaceShell', () => {
     fireEvent.click(otherOption);
 
     expect(mockPush).toHaveBeenCalledWith('/workspace/ws-other');
+  });
+
+  it('updates the desktop hash when switching workspaces', async () => {
+    (window as any).__TAURI_INTERNALS__ = {};
+    render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Workspace')).toBeInTheDocument();
+    });
+
+    const switcherBtn = screen.getByRole('button', { name: /workspace: test workspace/i });
+    fireEvent.click(switcherBtn);
+
+    const otherOption = await screen.findByText('Other Workspace');
+    fireEvent.click(otherOption);
+
+    expect(window.location.hash).toBe('#/workspace/ws-other');
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('adjusts sidebar width when PanelSplitter is dragged or resized', async () => {
@@ -272,11 +309,13 @@ describe('WorkspaceShell', () => {
     });
 
     const settingsBtn = screen.getByRole('button', { name: /global settings|configurações globais/i });
-    fireEvent.click(settingsBtn);
+    await act(async () => {
+      fireEvent.click(settingsBtn);
+    });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/global settings|configurações globais/i)).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /local agents/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /devices|dispositivos|local agents/i })).toBeInTheDocument();
   });
 
   it('calls fetchWorkspaces with current workspaceId on mount', async () => {
@@ -346,5 +385,200 @@ describe('WorkspaceShell', () => {
 
     unmount();
     expect(stopPollingSpy).toHaveBeenCalled();
+  });
+
+  it('starts sync listener when isDesktop() is true and cleans up on unmount', async () => {
+    (window as any).__TAURI__ = {};
+    const mockCleanup = vi.fn();
+    const syncManager = await import('@/lib/sync/syncManager');
+    const startSyncSpy = vi.spyOn(syncManager, 'startSyncListener').mockReturnValue(mockCleanup);
+
+    const { unmount } = render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    expect(startSyncSpy).toHaveBeenCalled();
+
+    unmount();
+    expect(mockCleanup).toHaveBeenCalled();
+
+    delete (window as any).__TAURI__;
+  });
+
+  describe('Background auto-update check on startup', () => {
+    it('schedules background update check on desktop after 5000ms delay', () => {
+      vi.useFakeTimers();
+      (window as any).__TAURI__ = {};
+      const checkSpy = vi.fn().mockResolvedValue(undefined);
+      useUpdateStore.setState({ checkForUpdates: checkSpy });
+
+      const { unmount } = render(
+        <WorkspaceShell workspaceId="ws-test">
+          <div>Child Area</div>
+        </WorkspaceShell>
+      );
+
+      expect(checkSpy).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(4999);
+      });
+      expect(checkSpy).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(checkSpy).toHaveBeenCalledTimes(1);
+      expect(checkSpy).toHaveBeenCalledWith(false);
+
+      unmount();
+      vi.useRealTimers();
+      cleanup();
+    });
+
+    it('does not schedule update check when not in desktop environment (standard web browser)', () => {
+      vi.useFakeTimers();
+      delete (window as any).__TAURI__;
+      delete (window as any).__TAURI_INTERNALS__;
+      const checkSpy = vi.fn().mockResolvedValue(undefined);
+      useUpdateStore.setState({ checkForUpdates: checkSpy });
+
+      const { unmount } = render(
+        <WorkspaceShell workspaceId="ws-test">
+          <div>Child Area</div>
+        </WorkspaceShell>
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(checkSpy).not.toHaveBeenCalled();
+
+      unmount();
+      vi.useRealTimers();
+      cleanup();
+    });
+
+    it('clears update check timer when unmounted before 5000ms', () => {
+      vi.useFakeTimers();
+      (window as any).__TAURI__ = {};
+      const checkSpy = vi.fn().mockResolvedValue(undefined);
+      useUpdateStore.setState({ checkForUpdates: checkSpy });
+
+      const { unmount } = render(
+        <WorkspaceShell workspaceId="ws-test">
+          <div>Child Area</div>
+        </WorkspaceShell>
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(checkSpy).not.toHaveBeenCalled();
+
+      unmount();
+
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(checkSpy).not.toHaveBeenCalled();
+
+      vi.useRealTimers();
+      cleanup();
+    });
+  });
+
+  it('opens GlobalSettingsModal when pressing Cmd+, shortcut', async () => {
+    render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Workspace')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('dialog', { name: /Global Settings|Configurações Globais/i })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: ',', metaKey: true });
+
+    expect(screen.getByRole('dialog', { name: /Global Settings|Configurações Globais/i })).toBeInTheDocument();
+  });
+
+  it('opens GlobalSettingsModal when pressing Ctrl+, shortcut', async () => {
+    render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Workspace')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('dialog', { name: /Global Settings|Configurações Globais/i })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: ',', ctrlKey: true });
+
+    expect(screen.getByRole('dialog', { name: /Global Settings|Configurações Globais/i })).toBeInTheDocument();
+  });
+
+  it('opens GlobalSettingsModal when Tauri IPC event open-global-settings is received in desktop mode', async () => {
+    let eventCallback: ((payload?: any) => void) | undefined;
+    const mockUnlisten = vi.fn();
+
+    (window as any).__TAURI__ = {
+      event: {
+        listen: vi.fn((eventName: string, cb: any) => {
+          if (eventName === 'open-global-settings') {
+            eventCallback = cb;
+          }
+          return Promise.resolve(mockUnlisten);
+        }),
+      },
+    };
+
+    const { unmount } = render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    await waitFor(() => {
+      expect((window as any).__TAURI__.event.listen).toHaveBeenCalledWith(
+        'open-global-settings',
+        expect.any(Function)
+      );
+    });
+
+    expect(screen.queryByRole('dialog', { name: /Global Settings|Configurações Globais/i })).not.toBeInTheDocument();
+
+    act(() => {
+      eventCallback?.();
+    });
+
+    expect(screen.getByRole('dialog', { name: /Global Settings|Configurações Globais/i })).toBeInTheDocument();
+
+    unmount();
+    expect(mockUnlisten).toHaveBeenCalled();
+
+    delete (window as any).__TAURI__;
+  });
+
+  it('removes window keydown event listener on unmount', async () => {
+    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+
+    const { unmount } = render(
+      <WorkspaceShell workspaceId="ws-test">
+        <div>Child Area</div>
+      </WorkspaceShell>
+    );
+
+    unmount();
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('keydown', expect.any(Function));
   });
 });
