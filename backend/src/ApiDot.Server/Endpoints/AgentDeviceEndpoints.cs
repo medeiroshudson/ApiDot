@@ -1,5 +1,6 @@
 using ApiDot.Server.Data;
 using ApiDot.Server.Data.Entities;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Models;
 using ApiDot.Server.Security;
 using ApiDot.Server.WebSockets;
@@ -123,6 +124,7 @@ public static class AgentDeviceEndpoints
                 TokenPrefix = tokenPrefix,
                 CreatedAtUtc = DateTime.UtcNow,
                 IsRevoked = false,
+                Scopes = DeviceScope.Ws,
                 ExpiresAtUtc = null,
                 UserId = assignedUserId
             };

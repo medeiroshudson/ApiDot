@@ -1,4 +1,5 @@
 using ApiDot.Server.Data.Entities;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Models;
 using Microsoft.AspNetCore.Http;
 
@@ -73,7 +74,8 @@ public interface IAuthService
     /// <summary>
     /// Issues (or rotates) the unified device credential. Reuses the latest non-revoked
     /// device for <paramref name="deviceKey"/>; a key that only matches a revoked row
-    /// yields <see cref="DeviceTokenIssueStatus.DeviceRevoked"/>.
+    /// yields <see cref="DeviceTokenIssueStatus.DeviceRevoked"/>. When
+    /// <paramref name="lifetime"/> is null, REST-scoped tokens default to 30 days.
     /// </summary>
     Task<(DeviceTokenIssueStatus Status, IssuedDeviceToken? Token)> IssueDeviceTokenAsync(
         Guid userId,
@@ -81,15 +83,17 @@ public interface IAuthService
         string? name,
         string? os,
         string? version,
+        DeviceScope scopes,
         TimeSpan? lifetime,
         CancellationToken ct = default);
 
     /// <summary>
-    /// Resolves the device behind a raw token. Rejects revoked and expired tokens, and
-    /// refreshes <c>LastUsedAtUtc</c> at most once per hour.
+    /// Resolves the device behind a raw token. Rejects revoked, expired and out-of-scope
+    /// tokens, and refreshes <c>LastUsedAtUtc</c> at most once per hour.
     /// </summary>
     Task<AgentDevice?> ValidateDeviceTokenAsync(
         string rawToken,
+        DeviceScope requiredScope,
         CancellationToken ct = default);
 
     /// <summary>

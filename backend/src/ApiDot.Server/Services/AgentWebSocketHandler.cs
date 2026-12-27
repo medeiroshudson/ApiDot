@@ -2,6 +2,7 @@ using System.Net.WebSockets;
 using System.Text.Json;
 using ApiDot.Core.Models;
 using ApiDot.Server.Data;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Models;
 using ApiDot.Server.WebSockets;
 using Microsoft.AspNetCore.Http;
@@ -119,12 +120,13 @@ public class AgentWebSocketHandler : IAgentWebSocketHandler
                 .FirstOrDefaultAsync(d => d.TokenHash == tokenHash, effectiveToken);
 
             // The same credential drives the REST UI and the agent channel, so a device
-            // that is revoked or past its lifetime cannot open the WebSocket either.
+            // that is revoked, past its lifetime or lacks the ws scope cannot open the WebSocket.
             var isExpired = device?.ExpiresAtUtc is { } expiresAt && expiresAt <= DateTime.UtcNow;
 
             if (device is null
                 || device.IsRevoked
-                || isExpired)
+                || isExpired
+                || !device.Scopes.HasFlag(DeviceScope.Ws))
             {
                 using var closeCts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
                 using var rejectedSocket = await context.WebSockets.AcceptWebSocketAsync();

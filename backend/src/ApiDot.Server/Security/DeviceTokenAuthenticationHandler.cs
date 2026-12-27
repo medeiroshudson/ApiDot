@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,7 +40,7 @@ public sealed class DeviceTokenAuthenticationHandler(
         }
 
         var authService = Context.RequestServices.GetRequiredService<IAuthService>();
-        var device = await authService.ValidateDeviceTokenAsync(rawToken, Context.RequestAborted);
+        var device = await authService.ValidateDeviceTokenAsync(rawToken, DeviceScope.Rest, Context.RequestAborted);
         var user = device?.User;
 
         if (user == null)

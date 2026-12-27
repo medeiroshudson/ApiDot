@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Net.WebSockets;
 using ApiDot.Server.Data;
 using ApiDot.Server.Data.Entities;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Models;
 using ApiDot.Server.Security;
 using ApiDot.Server.Services;
@@ -78,7 +79,9 @@ public class DeviceAuthTests : IClassFixture<WebApplicationFactory<Program>>, ID
         }
     }
 
-    private async Task<IssuedDeviceToken> IssueTokenAsync(TimeSpan? lifetime = null)
+    private async Task<IssuedDeviceToken> IssueTokenAsync(
+        DeviceScope scopes,
+        TimeSpan? lifetime = null)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApiDotDbContext>();
@@ -91,6 +94,7 @@ public class DeviceAuthTests : IClassFixture<WebApplicationFactory<Program>>, ID
             "Test Device",
             null,
             null,
+            scopes,
             lifetime);
 
         status.Should().Be(DeviceTokenIssueStatus.Issued);
@@ -166,7 +170,7 @@ public class DeviceAuthTests : IClassFixture<WebApplicationFactory<Program>>, ID
     [Fact]
     public async Task Valid_Device_Token_Authenticates_Rest_And_Opens_The_Agent_WebSocket()
     {
-        var token = await IssueTokenAsync(TimeSpan.FromDays(30));
+        var token = await IssueTokenAsync(DeviceScope.Rest | DeviceScope.Ws, TimeSpan.FromDays(30));
         var client = _factory.CreateClient();
 
         var workspaces = await client.SendAsync(
@@ -192,10 +196,10 @@ public class DeviceAuthTests : IClassFixture<WebApplicationFactory<Program>>, ID
     }
 
     [Fact]
-    public async Task Token_Without_Lifetime_Authenticates_Both_Channels()
+    public async Task Null_Lifetime_With_Rest_Scope_Defaults_To_Thirty_Days_And_Works_On_Both_Channels()
     {
-        var token = await IssueTokenAsync();
-        token.ExpiresAtUtc.Should().BeNull();
+        var token = await IssueTokenAsync(DeviceScope.Rest | DeviceScope.Ws);
+        token.ExpiresAtUtc.Should().BeCloseTo(DateTimeOffset.UtcNow.AddDays(30), TimeSpan.FromMinutes(1));
 
         var client = _factory.CreateClient();
         var workspaces = await client.SendAsync(
@@ -213,7 +217,7 @@ public class DeviceAuthTests : IClassFixture<WebApplicationFactory<Program>>, ID
     [Fact]
     public async Task Expired_Device_Token_Is_Rejected_On_Rest_And_WebSocket()
     {
-        var token = await IssueTokenAsync(TimeSpan.FromMinutes(-1));
+        var token = await IssueTokenAsync(DeviceScope.Rest | DeviceScope.Ws, TimeSpan.FromMinutes(-1));
 
         var client = _factory.CreateClient();
         var rest = await client.SendAsync(

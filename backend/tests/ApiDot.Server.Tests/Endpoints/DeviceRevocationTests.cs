@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Net.WebSockets;
 using ApiDot.Server.Data;
+using ApiDot.Server.Enums;
 using ApiDot.Server.Models;
 using ApiDot.Server.Security;
 using ApiDot.Server.Services;
@@ -205,6 +206,7 @@ public class DeviceRevocationTests : IClassFixture<WebApplicationFactory<Program
             "WS Device",
             null,
             null,
+            DeviceScope.Rest | DeviceScope.Ws,
             TimeSpan.FromDays(30));
 
         status.Should().Be(DeviceTokenIssueStatus.Issued);
@@ -232,6 +234,7 @@ public class DeviceRevocationTests : IClassFixture<WebApplicationFactory<Program
             "Headless Creator",
             null,
             null,
+            DeviceScope.Rest | DeviceScope.Ws,
             TimeSpan.FromDays(30));
 
         var client = _factory.CreateClient();
@@ -249,5 +252,6 @@ public class DeviceRevocationTests : IClassFixture<WebApplicationFactory<Program
         var device = await db.AgentDevices.SingleAsync(d => d.Id == created!.Id);
         device.ExpiresAtUtc.Should().BeNull();
         device.DeviceKey.Should().BeNull();
+        device.Scopes.Should().Be(DeviceScope.Ws);
     }
 }
