@@ -667,7 +667,7 @@ export function RequestAutocomplete({
               ) : item.type === 'property' ? (
                 <>
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold border shrink-0 ${
                       SCHEMA_TYPE_BADGES[item.propertyType?.toLowerCase() || 'string'] ||
                       SCHEMA_TYPE_BADGES.string
                     }`}

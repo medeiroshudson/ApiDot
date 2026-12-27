@@ -89,7 +89,7 @@ export function WorkspaceSwitcher({
         aria-expanded={isOpen}
         aria-label={`${t('sidebar.workspace')}: ${displayName}`}
         onClick={() => updateOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-1.5 px-2.5 py-1 text-xs font-medium text-neutral-200 bg-neutral-900/90 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 rounded-md transition-colors focus:outline-none focus:ring-1 focus:ring-neutral-500"
+        className="w-full flex items-center justify-between gap-1.5 px-2.5 py-1 text-xs font-medium text-neutral-200 bg-neutral-900/90 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 rounded-md transition-colors focus:outline-hidden focus:ring-1 focus:ring-neutral-500"
       >
         <div className="flex items-center gap-1.5 truncate min-w-0">
           <Briefcase className="w-3.5 h-3.5 text-neutral-400 shrink-0" aria-hidden="true" />

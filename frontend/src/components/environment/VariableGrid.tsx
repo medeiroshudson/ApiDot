@@ -166,7 +166,7 @@ export function VariableGrid({
               type="button"
               onClick={handleToggleBulkMode}
               aria-label={t('environments.bulkJsonMode')}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-neutral-700 bg-neutral-900 text-neutral-300 hover:text-white hover:border-neutral-600 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm border border-neutral-700 bg-neutral-900 text-neutral-300 hover:text-white hover:border-neutral-600 transition-colors"
             >
               {isBulkMode ? (
                 <>
@@ -195,7 +195,7 @@ export function VariableGrid({
               type="button"
               onClick={handleFormatJson}
               aria-label={t('environments.formatJson')}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded bg-neutral-800 text-neutral-200 hover:bg-neutral-700 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm bg-neutral-800 text-neutral-200 hover:bg-neutral-700 hover:text-white transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>{t('environments.format')}</span>
@@ -210,13 +210,13 @@ export function VariableGrid({
               if (jsonError) setJsonError(null);
             }}
             placeholder={t('environments.bulkJsonPlaceholder')}
-            className="flex-1 w-full bg-neutral-950 border border-neutral-800 rounded-md p-3 font-mono text-xs text-neutral-200 resize-none focus:outline-none focus:ring-2 focus:ring-neutral-400 leading-relaxed min-h-[200px]"
+            className="flex-1 w-full bg-neutral-950 border border-neutral-800 rounded-md p-3 font-mono text-xs text-neutral-200 resize-none focus:outline-hidden focus:ring-2 focus:ring-neutral-400 leading-relaxed min-h-[200px]"
           />
 
           {jsonError && (
             <div
               role="alert"
-              className="text-xs text-rose-400 bg-rose-950/40 border border-rose-900/60 rounded px-2.5 py-1.5"
+              className="text-xs text-rose-400 bg-rose-950/40 border border-rose-900/60 rounded-sm px-2.5 py-1.5"
             >
               {jsonError}
             </div>
@@ -264,7 +264,7 @@ export function VariableGrid({
                             }
                             aria-label={t('environments.enableVariableAria', { name: item.key || String(idx + 1) })}
                             disabled={isReadOnly}
-                            className="rounded border-neutral-700 bg-neutral-900 text-blue-500 focus:ring-neutral-400 cursor-pointer h-4 w-4"
+                            className="rounded-sm border-neutral-700 bg-neutral-900 text-blue-500 focus:ring-neutral-400 cursor-pointer h-4 w-4"
                           />
                         </td>
 
@@ -277,7 +277,7 @@ export function VariableGrid({
                             onChange={(e) => handleUpdateItem(idx, { key: e.target.value })}
                             aria-label={t('environments.variableKeyAria', { index: idx + 1 })}
                             readOnly={isReadOnly}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded px-2.5 py-1.5 font-mono text-xs text-neutral-200 placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:border-neutral-700"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-sm px-2.5 py-1.5 font-mono text-xs text-neutral-200 placeholder-neutral-600 focus:outline-hidden focus:ring-2 focus:ring-neutral-400 focus:border-neutral-700"
                           />
                         </td>
 
@@ -291,7 +291,7 @@ export function VariableGrid({
                               onChange={(e) => handleUpdateItem(idx, { value: e.target.value })}
                               aria-label={t('environments.variableValueAria', { index: idx + 1 })}
                               readOnly={isReadOnly}
-                              className={`w-full bg-neutral-900 border border-neutral-800 rounded px-2.5 py-1.5 font-mono text-xs text-neutral-200 placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:border-neutral-700 ${
+                              className={`w-full bg-neutral-900 border border-neutral-800 rounded-sm px-2.5 py-1.5 font-mono text-xs text-neutral-200 placeholder-neutral-600 focus:outline-hidden focus:ring-2 focus:ring-neutral-400 focus:border-neutral-700 ${
                                 item.isSecret ? 'pr-8' : ''
                               }`}
                             />
@@ -303,7 +303,7 @@ export function VariableGrid({
                                   isSecretRevealed ? t('environments.hideSecret') : t('environments.revealSecret')
                                 }
                                 title={isSecretRevealed ? t('environments.hideValue') : t('environments.revealValue')}
-                                className="absolute right-1.5 p-1 text-neutral-400 hover:text-white rounded hover:bg-neutral-800 transition-colors"
+                                className="absolute right-1.5 p-1 text-neutral-400 hover:text-white rounded-sm hover:bg-neutral-800 transition-colors"
                               >
                                 {isSecretRevealed ? (
                                   <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function VariableGrid({
                             }
                             title={item.isSecret ? t('environments.secretVariable') : t('environments.markAsSecret')}
                             disabled={isReadOnly}
-                            className={`p-1.5 rounded transition-colors ${
+                            className={`p-1.5 rounded-sm transition-colors ${
                               item.isSecret
                                 ? 'text-amber-400 bg-amber-950/40 hover:bg-amber-900/40 border border-amber-900/60'
                                 : 'text-neutral-500 hover:text-neutral-300 hover:bg-neutral-800'
@@ -349,7 +349,7 @@ export function VariableGrid({
                               onClick={() => handleDeleteItem(idx)}
                               aria-label={t('environments.deleteVariableAria', { name: item.key || String(idx + 1) })}
                               title={t('environments.deleteVariableTitle')}
-                              className="p-1.5 text-neutral-400 hover:text-rose-400 rounded hover:bg-neutral-800 transition-colors"
+                              className="p-1.5 text-neutral-400 hover:text-rose-400 rounded-sm hover:bg-neutral-800 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -370,7 +370,7 @@ export function VariableGrid({
                 type="button"
                 onClick={handleAddItem}
                 aria-label={t('environments.addVariable')}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 hover:border-neutral-700 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 hover:border-neutral-700 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400"
               >
                 <Plus className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
                 <span>{t('environments.addVariable')}</span>

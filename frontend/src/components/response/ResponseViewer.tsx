@@ -223,8 +223,8 @@ export function ResponseViewer({
           {t('response.waitingResponse')}
         </p>
         <div className="w-48 max-w-full space-y-2 mt-4 animate-pulse" aria-hidden="true">
-          <div className="h-2 bg-neutral-800 rounded w-3/4 mx-auto" />
-          <div className="h-2 bg-neutral-800 rounded w-1/2 mx-auto" />
+          <div className="h-2 bg-neutral-800 rounded-sm w-3/4 mx-auto" />
+          <div className="h-2 bg-neutral-800 rounded-sm w-1/2 mx-auto" />
         </div>
       </div>
     );
@@ -281,7 +281,7 @@ export function ResponseViewer({
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <span
             data-testid="status-badge"
-            className={`px-2 py-0.5 rounded text-xs font-mono font-bold border transition-colors ${badgeClasses}`}
+            className={`px-2 py-0.5 rounded-sm text-xs font-mono font-bold border transition-colors ${badgeClasses}`}
           >
             {badgeLabel}
           </span>
@@ -304,7 +304,7 @@ export function ResponseViewer({
             title={copiedCurl ? t('response.copiedCurlAria') : t('response.copyCurlAria')}
             onClick={handleCopyCurl}
             disabled={!executedCurl || !executedCurl.trim()}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {copiedCurl ? (
               <>
@@ -324,7 +324,7 @@ export function ResponseViewer({
             aria-label={copied ? t('response.copiedBodyAria') : t('response.copyBodyAria')}
             onClick={handleCopyBody}
             disabled={!response.body}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {copied ? (
               <>
@@ -378,7 +378,7 @@ export function ResponseViewer({
               tabIndex={isActive ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, index)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isActive
                   ? 'border-blue-500 text-white'
                   : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -400,7 +400,7 @@ export function ResponseViewer({
           aria-labelledby="response-tab-pretty"
           tabIndex={0}
           hidden={activeTab !== 'pretty'}
-          className={activeTab === 'pretty' ? 'flex-1 h-full min-h-0 flex flex-col focus:outline-none overflow-hidden' : 'hidden'}
+          className={activeTab === 'pretty' ? 'flex-1 h-full min-h-0 flex flex-col focus:outline-hidden overflow-hidden' : 'hidden'}
         >
           {activeTab === 'pretty' && (
             response.body ? (
@@ -426,7 +426,7 @@ export function ResponseViewer({
           aria-labelledby="response-tab-raw"
           tabIndex={0}
           hidden={activeTab !== 'raw'}
-          className={activeTab === 'raw' ? 'flex-1 h-full min-h-0 flex flex-col focus:outline-none overflow-hidden' : 'hidden'}
+          className={activeTab === 'raw' ? 'flex-1 h-full min-h-0 flex flex-col focus:outline-hidden overflow-hidden' : 'hidden'}
         >
           {activeTab === 'raw' && (
             response.body ? (
@@ -452,7 +452,7 @@ export function ResponseViewer({
           aria-labelledby="response-tab-headers"
           tabIndex={0}
           hidden={activeTab !== 'headers'}
-          className={activeTab === 'headers' ? 'h-full flex flex-col focus:outline-none' : 'hidden'}
+          className={activeTab === 'headers' ? 'h-full flex flex-col focus:outline-hidden' : 'hidden'}
         >
           {activeTab === 'headers' && (
             normalizedHeaders.length > 0 ? (
@@ -486,7 +486,7 @@ export function ResponseViewer({
           aria-labelledby="response-tab-timings"
           tabIndex={0}
           hidden={activeTab !== 'timings'}
-          className={activeTab === 'timings' ? 'h-full flex flex-col focus:outline-none' : 'hidden'}
+          className={activeTab === 'timings' ? 'h-full flex flex-col focus:outline-hidden' : 'hidden'}
         >
           {activeTab === 'timings' && (
             <TimingWaterfall

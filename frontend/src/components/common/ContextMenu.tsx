@@ -215,8 +215,8 @@ export function ContextMenu({
                 isDisabled
                   ? 'opacity-40 cursor-not-allowed text-zinc-500'
                   : isDanger
-                  ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 focus:bg-rose-500/10 focus:outline-none'
-                  : 'text-zinc-200 hover:text-white hover:bg-zinc-800/80 focus:bg-zinc-800/80 focus:outline-none'
+                  ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 focus:bg-rose-500/10 focus:outline-hidden'
+                  : 'text-zinc-200 hover:text-white hover:bg-zinc-800/80 focus:bg-zinc-800/80 focus:outline-hidden'
               } ${item.className || ''}`}
             >
               {item.icon && (

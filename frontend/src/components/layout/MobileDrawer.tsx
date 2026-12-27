@@ -59,7 +59,7 @@ export function MobileDrawer({ isOpen, onClose, children }: MobileDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label={t('sidebar.closeDrawer')}
-            className="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="p-1 rounded-sm hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

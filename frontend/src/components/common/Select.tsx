@@ -35,7 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const defaultText = hasCustomTextColor ? '' : 'text-neutral-200';
 
     const selectClasses = [
-      'appearance-none border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+      'appearance-none border rounded-md focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
       defaultBg,
       defaultBorder,
       defaultText,

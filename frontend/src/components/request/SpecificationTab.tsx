@@ -694,7 +694,7 @@ export function SpecificationTab({
               value={summary}
               disabled={disabled}
               onChange={(e) => handleSummaryChange(e.target.value)}
-              className="h-8 w-full px-2.5 text-xs bg-neutral-900 border border-neutral-800 rounded-md text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="h-8 w-full px-2.5 text-xs bg-neutral-900 border border-neutral-800 rounded-md text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -713,7 +713,7 @@ export function SpecificationTab({
               value={description}
               disabled={disabled}
               onChange={(e) => handleDescriptionChange(e.target.value)}
-              className="h-8 w-full px-2.5 text-xs bg-neutral-900 border border-neutral-800 rounded-md text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="h-8 w-full px-2.5 text-xs bg-neutral-900 border border-neutral-800 rounded-md text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -736,7 +736,7 @@ export function SpecificationTab({
               title={t('request.generateBodyExampleTitle')}
               disabled={disabled}
               onClick={handleGenerateClick}
-              className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+              className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t('request.generateBodyExample')}</span>
@@ -808,7 +808,7 @@ export function SpecificationTab({
                           onChange={(e) =>
                             handleUpdateProperty(row.id, { name: e.target.value })
                           }
-                          className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 focus:outline-none focus:ring-1 focus:ring-blue-500 flex-1 min-w-[80px]"
+                          className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 focus:outline-hidden focus:ring-1 focus:ring-blue-500 flex-1 min-w-[80px]"
                         />
                       </div>
                     </td>
@@ -849,7 +849,7 @@ export function SpecificationTab({
                             required: e.target.checked,
                           })
                         }
-                        className="w-3.5 h-3.5 rounded border-neutral-700 text-blue-600 focus:ring-blue-500 bg-neutral-900 cursor-pointer"
+                        className="w-3.5 h-3.5 rounded-sm border-neutral-700 text-blue-600 focus:ring-blue-500 bg-neutral-900 cursor-pointer"
                       />
                     </td>
 
@@ -866,7 +866,7 @@ export function SpecificationTab({
                             description: e.target.value,
                           })
                         }
-                        className="h-7 px-2 text-xs bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 w-full"
+                        className="h-7 px-2 text-xs bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-full"
                       />
                     </td>
 
@@ -883,7 +883,7 @@ export function SpecificationTab({
                             example: e.target.value,
                           })
                         }
-                        className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 w-full"
+                        className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-full"
                       />
                     </td>
 
@@ -899,7 +899,7 @@ export function SpecificationTab({
                             title={t('request.addChildProperty')}
                             disabled={disabled}
                             onClick={() => handleAddChildProperty(row.id)}
-                            className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                            className="p-1 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5 text-blue-400" />
                           </button>
@@ -910,7 +910,7 @@ export function SpecificationTab({
                           title={t('request.removeProperty')}
                           disabled={disabled}
                           onClick={() => handleRemoveProperty(row.id)}
-                          className="p-1 rounded text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors cursor-pointer"
+                          className="p-1 rounded-sm text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -973,7 +973,7 @@ export function SpecificationTab({
                     <td className="py-1.5 px-3">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${getStatusBadgeClasses(
+                          className={`px-2 py-0.5 rounded-sm text-xs font-mono font-bold border ${getStatusBadgeClasses(
                             resp.statusCode
                           )}`}
                         >
@@ -990,7 +990,7 @@ export function SpecificationTab({
                               statusCode: e.target.value,
                             })
                           }
-                          className="h-7 w-20 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-7 w-20 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                         />
                       </div>
                     </td>
@@ -1008,7 +1008,7 @@ export function SpecificationTab({
                             description: e.target.value,
                           })
                         }
-                        className="h-7 px-2 text-xs bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 w-full"
+                        className="h-7 px-2 text-xs bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-full"
                       />
                     </td>
 
@@ -1025,7 +1025,7 @@ export function SpecificationTab({
                             example: e.target.value,
                           })
                         }
-                        className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 w-full"
+                        className="h-7 px-2 text-xs font-mono bg-neutral-900/90 border border-neutral-800 rounded-sm text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-full"
                       />
                     </td>
 
@@ -1037,7 +1037,7 @@ export function SpecificationTab({
                         title={t('request.removeResponse')}
                         disabled={disabled}
                         onClick={() => handleRemoveResponse(resp.id)}
-                        className="p-1 rounded text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors cursor-pointer"
+                        className="p-1 rounded-sm text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

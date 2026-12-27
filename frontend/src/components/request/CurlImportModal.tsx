@@ -226,7 +226,7 @@ export function CurlImportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="curl-import-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) {
           onClose();
@@ -294,7 +294,7 @@ export function CurlImportModal({
               value={curlInput}
               onChange={handleCurlInputChange}
               placeholder={t('curlImport.curlPlaceholder')}
-              className="w-full h-36 px-3 py-2 text-xs font-mono bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors resize-none"
+              className="w-full h-36 px-3 py-2 text-xs font-mono bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors resize-none"
               spellCheck={false}
               autoFocus
               disabled={isSubmitting}
@@ -327,7 +327,7 @@ export function CurlImportModal({
                   {parsedRequest.bodyType !== 'None' && (
                     <span
                       data-testid="curl-preview-body-badge"
-                      className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-800 text-neutral-300 border border-neutral-700"
+                      className="px-1.5 py-0.5 text-[10px] font-medium rounded-sm bg-neutral-800 text-neutral-300 border border-neutral-700"
                     >
                       {parsedRequest.bodyType === 'Json' ? 'JSON' : 'Body'}
                     </span>
@@ -338,7 +338,7 @@ export function CurlImportModal({
               <div className="flex items-center gap-2 overflow-hidden">
                 <span
                   data-testid="curl-preview-method"
-                  className={`px-2 py-0.5 text-xs font-semibold rounded border uppercase tracking-wider shrink-0 ${methodColorClasses}`}
+                  className={`px-2 py-0.5 text-xs font-semibold rounded-sm border uppercase tracking-wider shrink-0 ${methodColorClasses}`}
                 >
                   {method}
                 </span>
@@ -367,7 +367,7 @@ export function CurlImportModal({
               onChange={handleNameChange}
               placeholder={t('curlImport.requestNamePlaceholder')}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors disabled:opacity-50"
+              className="w-full px-3 py-2 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors disabled:opacity-50"
             />
           </div>
 
@@ -384,7 +384,7 @@ export function CurlImportModal({
             <button
               type="submit"
               disabled={!parsedRequest || isSubmitting}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-hidden focus:ring-2 focus:ring-emerald-500/40"
             >
               {isSubmitting ? (
                 <>
