@@ -125,7 +125,7 @@ describe('MethodBadge', () => {
       expect(badge).toHaveClass('text-[10px]');
       expect(badge).toHaveClass('font-mono');
       expect(badge).toHaveClass('font-semibold');
-      expect(badge).toHaveClass('rounded');
+      expect(badge).toHaveClass('rounded-sm');
       expect(badge).toHaveClass('border');
       expect(badge).toHaveClass('uppercase');
       expect(badge).toHaveClass('inline-flex');

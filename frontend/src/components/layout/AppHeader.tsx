@@ -142,7 +142,7 @@ export function AppHeader({
           aria-label="Alternar menu de navegação"
           aria-expanded={isDrawerOpen}
           aria-controls="collections-drawer"
-          className="md:hidden p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+          className="md:hidden p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400 cursor-pointer"
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -155,7 +155,7 @@ export function AppHeader({
           ) : (
             <span className="font-bold text-base tracking-tight text-white">{title}</span>
           )}
-          <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-neutral-800 text-neutral-400">
+          <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded-sm bg-neutral-800 text-neutral-400">
             {formatDisplayVersion(APP_VERSION)}
           </span>
           {showUpdatePill && (
@@ -184,12 +184,12 @@ export function AppHeader({
             aria-haspopup="menu"
             aria-expanded={isEnvMenuOpen}
             aria-label={t('header.environmentSelectorAria')}
-            className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-neutral-200 text-xs transition-colors focus:outline-none focus:ring-1 focus:ring-neutral-400 max-w-[120px] sm:max-w-[180px] cursor-pointer"
+            className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-neutral-200 text-xs transition-colors focus:outline-hidden focus:ring-1 focus:ring-neutral-400 max-w-[120px] sm:max-w-[180px] cursor-pointer"
           >
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 activeEnvironment
-                  ? 'bg-emerald-400 shadow-sm shadow-emerald-500/50'
+                  ? 'bg-emerald-400 shadow-xs shadow-emerald-500/50'
                   : 'bg-neutral-600'
               }`}
             />
@@ -274,7 +274,7 @@ export function AppHeader({
             aria-label={t('header.openInDesktop')}
             title={t('header.openInDesktop')}
             data-testid="open-in-desktop"
-            className="p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+            className="p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400 cursor-pointer"
           >
             <MonitorUp className="w-4 h-4" aria-hidden="true" />
           </a>
@@ -286,7 +286,7 @@ export function AppHeader({
           aria-label={t('header.globalSettings')}
           aria-haspopup="dialog"
           title={t('header.globalSettings')}
-          className="hidden sm:flex p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+          className="hidden sm:flex p-2 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400 cursor-pointer"
         >
           <Settings className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -303,11 +303,11 @@ export function AppHeader({
               aria-label={`Menu do usuário: ${user.displayName || user.email}`}
               aria-expanded={isUserMenuOpen}
               aria-haspopup="menu"
-              className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-full hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+              className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-full hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400 cursor-pointer"
             >
               <div
                 data-testid="user-avatar"
-                className="w-7 h-7 rounded-full bg-blue-600 text-white font-semibold text-xs flex items-center justify-center shrink-0 shadow-sm"
+                className="w-7 h-7 rounded-full bg-blue-600 text-white font-semibold text-xs flex items-center justify-center shrink-0 shadow-xs"
               >
                 {initials}
               </div>
@@ -364,7 +364,7 @@ export function AppHeader({
                     data-testid="language-toggle"
                     aria-label={`${t('settings.language')}: ${locale === 'en-US' ? t('settings.english') : t('settings.portuguese')}`}
                     onClick={() => void setLocale(locale === 'en-US' ? 'pt-BR' : 'en-US')}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors text-[11px] font-medium cursor-pointer"
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors text-[11px] font-medium cursor-pointer"
                   >
                     <span>{locale === 'en-US' ? t('settings.english') : t('settings.portuguese')}</span>
                   </button>

@@ -49,7 +49,7 @@ export function CollectionsNav({
         return (
           <div
             key={item.id}
-            className={`group flex items-center justify-between rounded transition-colors ${
+            className={`group flex items-center justify-between rounded-sm transition-colors ${
               item.isNested ? 'pl-6 pr-2 py-1' : 'px-2 py-1'
             } ${
               isSelected
@@ -62,7 +62,7 @@ export function CollectionsNav({
               role="button"
               aria-current={isSelected ? 'page' : undefined}
               onClick={() => onSelect?.(item)}
-              className="flex items-center gap-2 flex-1 min-w-0 text-left focus:outline-none focus:ring-1 focus:ring-neutral-700 rounded py-0.5 cursor-pointer"
+              className="flex items-center gap-2 flex-1 min-w-0 text-left focus:outline-hidden focus:ring-1 focus:ring-neutral-700 rounded-sm py-0.5 cursor-pointer"
             >
               <Icon className="w-4 h-4 text-neutral-400 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.name}</span>
@@ -79,7 +79,7 @@ export function CollectionsNav({
                     e.stopPropagation();
                     onSync?.(item);
                   }}
-                  className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="p-1 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-blue-400' : ''}`}
@@ -95,7 +95,7 @@ export function CollectionsNav({
                     e.stopPropagation();
                     onOpenSettings?.(item);
                   }}
-                  className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors cursor-pointer"
+                  className="p-1 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5" />
                 </button>

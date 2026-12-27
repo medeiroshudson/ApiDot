@@ -80,7 +80,7 @@ export function InlineNodeInput({
       autoFocus
       aria-label={effectiveAriaLabel}
       data-testid="inline-node-input"
-      className={`w-full bg-zinc-900 border border-blue-500 rounded px-1.5 py-0.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:ring-1 focus:ring-blue-500 transition-colors ${className}`}
+      className={`w-full bg-zinc-900 border border-blue-500 rounded-sm px-1.5 py-0.5 text-xs text-zinc-100 placeholder-zinc-500 outline-hidden focus:ring-1 focus:ring-blue-500 transition-colors ${className}`}
     />
   );
 }

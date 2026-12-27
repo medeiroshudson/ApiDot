@@ -355,7 +355,7 @@ export function GlobalSettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="global-settings-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -385,7 +385,7 @@ export function GlobalSettingsModal({
             type="button"
             onClick={onClose}
             aria-label={t('settings.closeSettingsAria')}
-            className="text-neutral-400 hover:text-white p-1 rounded-md hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="text-neutral-400 hover:text-white p-1 rounded-md hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -408,7 +408,7 @@ export function GlobalSettingsModal({
               onClick={() => setActiveTab('general')}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left ${
                 activeTab === 'general'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60'
               }`}
             >
@@ -425,7 +425,7 @@ export function GlobalSettingsModal({
               onClick={() => setActiveTab('agents')}
               className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all text-left ${
                 activeTab === 'agents'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60'
               }`}
             >
@@ -493,7 +493,7 @@ export function GlobalSettingsModal({
                       aria-label={t('settings.language')}
                       value={locale}
                       onChange={(e) => void setLocale(e.target.value as Locale)}
-                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer hover:border-neutral-700 transition-colors"
+                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:ring-1 focus:ring-blue-500 cursor-pointer hover:border-neutral-700 transition-colors"
                     >
                       <option value="en-US">{t('settings.english')}</option>
                       <option value="pt-BR">{t('settings.portuguese')}</option>
@@ -518,7 +518,7 @@ export function GlobalSettingsModal({
                       aria-label={t('settings.defaultTarget')}
                       value={currentGlobalTargetValue}
                       onChange={(e) => handleGlobalTargetChange(e.target.value)}
-                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer hover:border-neutral-700 transition-colors max-w-[220px] truncate"
+                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:ring-1 focus:ring-blue-500 cursor-pointer hover:border-neutral-700 transition-colors max-w-[220px] truncate"
                     >
                       <option value="active_device">{t('settings.targetActiveDevice')}</option>
                       <option value="server">{t('settings.targetServer')}</option>
@@ -564,7 +564,7 @@ export function GlobalSettingsModal({
                       <button
                         type="button"
                         onClick={() => void downloadAndInstall()}
-                        className="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm self-start sm:self-auto"
+                        className="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs self-start sm:self-auto"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t('updater.downloadAndInstall')}</span>
@@ -586,7 +586,7 @@ export function GlobalSettingsModal({
                           <button
                             type="button"
                             onClick={() => resetUpdate()}
-                            className="h-6 px-2 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-[11px] transition-colors cursor-pointer"
+                            className="h-6 px-2 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-[11px] transition-colors cursor-pointer"
                           >
                             {t('updater.cancel')}
                           </button>
@@ -632,7 +632,7 @@ export function GlobalSettingsModal({
                       <button
                         type="button"
                         onClick={() => void restartAndApply()}
-                        className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm self-start sm:self-auto"
+                        className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs self-start sm:self-auto"
                       >
                         <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t('updater.restartNow')}</span>
@@ -732,7 +732,7 @@ export function GlobalSettingsModal({
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 rounded bg-neutral-900 border border-neutral-800 font-mono text-[11px] text-blue-400">
+                      <span className="px-2 py-1 rounded-sm bg-neutral-900 border border-neutral-800 font-mono text-[11px] text-blue-400">
                         {sidebarWidth} px
                       </span>
                       <button
@@ -754,7 +754,7 @@ export function GlobalSettingsModal({
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 rounded bg-neutral-900 border border-neutral-800 font-mono text-[11px] text-blue-400">
+                      <span className="px-2 py-1 rounded-sm bg-neutral-900 border border-neutral-800 font-mono text-[11px] text-blue-400">
                         {requestResponseRatio}% / {100 - requestResponseRatio}%
                       </span>
                       <button
@@ -818,7 +818,7 @@ export function GlobalSettingsModal({
                     <button
                       type="button"
                       onClick={handleOpenCreateDialog}
-                      className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer shrink-0"
+                      className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors shadow-xs focus:outline-hidden focus:ring-2 focus:ring-blue-500/40 cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{t('settings.registerDevice')}</span>
@@ -894,7 +894,7 @@ export function GlobalSettingsModal({
                                   {isCurrentDevice && (
                                     <span
                                       data-testid={`current-device-badge-${device.id}`}
-                                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20"
+                                      className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20"
                                     >
                                       {t('settings.currentDeviceBadge')}
                                     </span>
@@ -902,16 +902,16 @@ export function GlobalSettingsModal({
 
                                   {/* Status indicator */}
                                   {device.isRevoked ? (
-                                    <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                                    <span className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-rose-500/20 text-rose-400 border border-rose-500/30">
                                       {t('settings.statusRevoked')}
                                     </span>
                                   ) : device.isOnline ? (
-                                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                       {t('settings.statusOnline')}
                                     </span>
                                   ) : (
-                                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-neutral-800 text-neutral-400 border border-neutral-700">
+                                    <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-neutral-800 text-neutral-400 border border-neutral-700">
                                       <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" />
                                       {t('settings.statusOffline')}
                                     </span>
@@ -920,7 +920,7 @@ export function GlobalSettingsModal({
                                   {isThisActive && (
                                     <span
                                       data-testid={`active-badge-${device.id}`}
-                                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                                      className="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30"
                                     >
                                       {t('settings.activeDeviceBadge')}
                                     </span>
@@ -1022,7 +1022,7 @@ export function GlobalSettingsModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-device-modal-title"
-          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95 duration-150"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 bg-neutral-950/70">
@@ -1036,7 +1036,7 @@ export function GlobalSettingsModal({
                 type="button"
                 onClick={() => setIsCreateDialogOpen(false)}
                 aria-label={t('settings.closeRegistrationAria')}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800"
+                className="text-neutral-400 hover:text-white p-1 rounded-sm hover:bg-neutral-800"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1069,7 +1069,7 @@ export function GlobalSettingsModal({
                   disabled={isCreating}
                   maxLength={100}
                   placeholder={t('settings.deviceNamePlaceholder')}
-                  className="px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
+                  className="px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                 />
                 <span className="text-[11px] text-neutral-500">
                   {t('settings.deviceNameHint')}
@@ -1115,7 +1115,7 @@ export function GlobalSettingsModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="one-time-token-title"
-          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95 duration-150"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="w-full max-w-lg bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl overflow-hidden flex flex-col text-xs">
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 bg-neutral-950/70">
@@ -1131,7 +1131,7 @@ export function GlobalSettingsModal({
                 type="button"
                 onClick={() => setOneTimeTokenData(null)}
                 aria-label={t('settings.closeTokenDialogAria')}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800"
+                className="text-neutral-400 hover:text-white p-1 rounded-sm hover:bg-neutral-800"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1227,7 +1227,7 @@ export function GlobalSettingsModal({
                       const fullCommand = `curl -fsSL ${originUrl}/install.sh | bash && apidot-agent service install --server ${originUrl} --token ${oneTimeTokenData.rawToken}`;
                       copyToClipboard(fullCommand, () => setCommandCopied(true));
                     }}
-                    className="self-end mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-white transition-colors text-[11px]"
+                    className="self-end mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-white transition-colors text-[11px]"
                   >
                     {commandCopied ? (
                       <>
@@ -1264,7 +1264,7 @@ export function GlobalSettingsModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="instructions-modal-title"
-          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95 duration-150"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="w-full max-w-lg bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl overflow-hidden flex flex-col text-xs">
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 bg-neutral-950/70">
@@ -1278,7 +1278,7 @@ export function GlobalSettingsModal({
                 type="button"
                 onClick={() => setInstructionsDevice(null)}
                 aria-label={t('settings.closeInstructionsAria')}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800"
+                className="text-neutral-400 hover:text-white p-1 rounded-sm hover:bg-neutral-800"
               >
                 <X className="w-4 h-4" />
               </button>

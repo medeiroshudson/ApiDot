@@ -798,7 +798,7 @@ function WorkspaceShellContent({
             type="button"
             aria-label={t('sidebar.closeAuditNotification')}
             onClick={() => setAuditBanner(null)}
-            className="p-1 rounded text-emerald-400 hover:text-white hover:bg-emerald-900/60 transition-colors cursor-pointer"
+            className="p-1 rounded-sm text-emerald-400 hover:text-white hover:bg-emerald-900/60 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -820,7 +820,7 @@ function WorkspaceShellContent({
             type="button"
             aria-label={t('sidebar.closeErrorNotification')}
             onClick={() => setSyncError(null)}
-            className="p-1 rounded text-rose-400 hover:text-white hover:bg-rose-900/60 transition-colors cursor-pointer"
+            className="p-1 rounded-sm text-rose-400 hover:text-white hover:bg-rose-900/60 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

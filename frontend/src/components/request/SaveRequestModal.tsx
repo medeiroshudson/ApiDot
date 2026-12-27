@@ -177,7 +177,7 @@ export function SaveRequestModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="save-request-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) {
           onClose();
@@ -245,7 +245,7 @@ export function SaveRequestModal({
                   setNameError(null);
                 }
               }}
-              className={`h-10 px-3 text-sm bg-neutral-950 border rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`h-10 px-3 text-sm bg-neutral-950 border rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                 nameError
                   ? 'border-rose-500 focus:ring-rose-500/40'
                   : 'border-neutral-800 focus:border-blue-500 focus:ring-blue-500/30'
@@ -277,7 +277,7 @@ export function SaveRequestModal({
               value={selectedCollectionId}
               disabled={isSubmitting || collections.length === 0}
               onChange={handleCollectionChange}
-              className="h-10 px-3 text-sm bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="h-10 px-3 text-sm bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {collections.length === 0 ? (
                 <option value="">{t('saveRequestModal.noCollections')}</option>
@@ -305,7 +305,7 @@ export function SaveRequestModal({
               value={selectedFolderId}
               disabled={isSubmitting || collections.length === 0}
               onChange={(e) => setSelectedFolderId(e.target.value)}
-              className="h-10 px-3 text-sm bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="h-10 px-3 text-sm bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <option value="" className="bg-neutral-900 text-neutral-300">
                 {t('saveRequestModal.noFolder')}
@@ -335,14 +335,14 @@ export function SaveRequestModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-9 px-4 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs font-medium transition-colors border border-neutral-700/60 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-neutral-500 cursor-pointer"
+              className="h-9 px-4 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs font-medium transition-colors border border-neutral-700/60 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-hidden focus:ring-1 focus:ring-neutral-500 cursor-pointer"
             >
               {t('saveRequestModal.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || collections.length === 0}
-              className="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-blue-950/40 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer"
+              className="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-blue-950/40 focus:outline-hidden focus:ring-2 focus:ring-blue-400 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

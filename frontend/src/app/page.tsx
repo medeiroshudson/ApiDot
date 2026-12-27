@@ -180,7 +180,7 @@ export default function Home() {
         <button
           type="button"
           onClick={handleRetry}
-          className="px-4 py-2 text-sm font-medium rounded-md bg-neutral-800 text-neutral-100 hover:bg-neutral-700 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-500 cursor-pointer"
+          className="px-4 py-2 text-sm font-medium rounded-md bg-neutral-800 text-neutral-100 hover:bg-neutral-700 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-500 cursor-pointer"
         >
           {t('home.retry')}
         </button>

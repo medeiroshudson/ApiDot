@@ -14,7 +14,7 @@ export const DEFAULT_TOKEN_CLASSES: Record<SyntaxTokenType | string, string> = {
   boolean: 'text-purple-400',
   null: 'text-rose-400',
   punctuation: 'text-neutral-400',
-  variable: 'text-yellow-300 font-semibold bg-yellow-950/40 rounded px-0.5',
+  variable: 'text-yellow-300 font-semibold bg-yellow-950/40 rounded-sm px-0.5',
   plain: 'text-neutral-300',
   tag: 'text-rose-400',
   'attr-name': 'text-amber-400',
