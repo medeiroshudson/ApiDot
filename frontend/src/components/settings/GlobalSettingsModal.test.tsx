@@ -673,6 +673,30 @@ describe('GlobalSettingsModal', () => {
     });
   });
 
+  describe('Device scopes', () => {
+    const scopedDevices: AgentDeviceDto[] = [
+      { ...mockDevices[0], scopes: 3 },
+      { ...mockDevices[1], scopes: 1 },
+      { ...mockDevices[2], scopes: undefined },
+    ];
+
+    it('shows Desktop and Agent badges from the scope bits', () => {
+      useDeviceStore.setState({ devices: scopedDevices });
+
+      render(<GlobalSettingsModal isOpen={true} onClose={vi.fn()} defaultTab="agents" />);
+
+      expect(screen.getByTestId('scope-desktop-device-1')).toBeInTheDocument();
+      expect(screen.getByTestId('scope-agent-device-1')).toBeInTheDocument();
+
+      expect(screen.queryByTestId('scope-desktop-device-2')).not.toBeInTheDocument();
+      expect(screen.getByTestId('scope-agent-device-2')).toBeInTheDocument();
+
+      // Legacy rows without scopes show no badge instead of a guessed one.
+      expect(screen.queryByTestId('scope-desktop-device-3')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('scope-agent-device-3')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Current device', () => {
     it('marks the device of the current session', () => {
       useDeviceStore.setState({ devices: mockDevices });
