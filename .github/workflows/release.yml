@@ -39,7 +39,7 @@ jobs:
             image: ghcr.io/${{ github.repository }}-web
             dockerfile: ./frontend/Dockerfile
             context: ./frontend
-            platforms: linux/amd64
+            platforms: linux/amd64,linux/arm64
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

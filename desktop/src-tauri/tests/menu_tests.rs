@@ -24,11 +24,11 @@ fn test_about_metadata_configuration() {
     assert_eq!(ABOUT_COPYRIGHT, "© 2026 Hudson Medeiros");
     assert_eq!(ABOUT_LICENSE, "MIT License");
 
-    let version = "0.5.1";
+    let version = "0.6.0";
     let metadata = create_about_metadata(version);
 
     assert_eq!(metadata.name.as_deref(), Some("ApiDot"));
-    assert_eq!(metadata.version.as_deref(), Some("0.5.1"));
+    assert_eq!(metadata.version.as_deref(), Some("0.6.0"));
     assert_eq!(
         metadata.comments.as_deref(),
         Some("Test and debug any API, anywhere — from localhost to production")

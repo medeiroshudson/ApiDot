@@ -20,7 +20,7 @@ describe('Tauri v2 Desktop Configuration', () => {
 
     expect(config.$schema).toBe('https://schema.tauri.app/config/2');
     expect(config.productName).toBe('ApiDot');
-    expect(config.version).toBe('0.5.1');
+    expect(config.version).toBe('0.6.0');
     expect(config.identifier).toBe('dev.hmedeiros.apidot');
 
     expect(config.build).toBeDefined();
@@ -62,7 +62,7 @@ describe('Tauri v2 Desktop Configuration', () => {
 
     const content = fs.readFileSync(cargoTomlPath, 'utf-8');
     expect(content).toContain('name = "apidot-desktop"');
-    expect(content).toContain('version = "0.5.1"');
+    expect(content).toContain('version = "0.6.0"');
     expect(content).toContain('tauri-build = { version = "2"');
     expect(content).toContain('tauri = { version = "2"');
     expect(content).toContain('tauri-plugin-shell = "2"');
@@ -78,7 +78,7 @@ describe('Tauri v2 Desktop Configuration', () => {
     const pkg = JSON.parse(content);
 
     expect(pkg.name).toBe('apidot-desktop');
-    expect(pkg.version).toBe('0.5.1');
+    expect(pkg.version).toBe('0.6.0');
     expect(pkg.scripts?.dev).toContain('tauri dev');
     expect(pkg.scripts?.build).toContain('tauri build');
     expect(pkg.dependencies?.['@tauri-apps/api']).toBeDefined();
