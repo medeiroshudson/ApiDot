@@ -10,7 +10,7 @@ fn test_tauri_config_validation() {
 
     assert_eq!(config["$schema"], "https://schema.tauri.app/config/2");
     assert_eq!(config["productName"], "ApiDot");
-    assert_eq!(config["version"], "0.5.1");
+    assert_eq!(config["version"], "0.6.0");
     assert_eq!(config["identifier"], "dev.hmedeiros.apidot");
 
     assert_eq!(config["build"]["devUrl"], "http://localhost:3000");

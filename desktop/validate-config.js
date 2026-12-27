@@ -21,7 +21,7 @@ function run() {
   const tauriConf = JSON.parse(fs.readFileSync(tauriConfPath, 'utf-8'));
   assert.strictEqual(tauriConf.$schema, 'https://schema.tauri.app/config/2');
   assert.strictEqual(tauriConf.productName, 'ApiDot');
-  assert.strictEqual(tauriConf.version, '0.5.1');
+  assert.strictEqual(tauriConf.version, '0.6.0');
   assert.strictEqual(tauriConf.identifier, 'dev.hmedeiros.apidot');
   assert.strictEqual(tauriConf.build?.devUrl, 'http://localhost:3000');
   assert.strictEqual(tauriConf.build?.frontendDist, '../../frontend/out');
@@ -94,7 +94,7 @@ function run() {
   assert(fs.existsSync(cargoTomlPath), 'Cargo.toml must exist');
   const cargoContent = fs.readFileSync(cargoTomlPath, 'utf-8');
   assert(cargoContent.includes('name = "apidot-desktop"'), 'Cargo.toml name mismatch');
-  assert(cargoContent.includes('version = "0.5.1"'), 'Cargo.toml version mismatch');
+  assert(cargoContent.includes('version = "0.6.0"'), 'Cargo.toml version mismatch');
   assert(cargoContent.includes('edition = "2021"'), 'Cargo.toml edition mismatch');
   assert(cargoContent.includes('tauri-build'), 'Cargo.toml missing tauri-build');
   assert(cargoContent.includes('tauri ='), 'Cargo.toml missing tauri dependency');
@@ -137,7 +137,7 @@ function run() {
   assert(fs.existsSync(pkgJsonPath), 'desktop/package.json must exist');
   const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf-8'));
   assert.strictEqual(pkgJson.name, 'apidot-desktop');
-  assert.strictEqual(pkgJson.version, '0.5.1');
+  assert.strictEqual(pkgJson.version, '0.6.0');
   assert(pkgJson.scripts?.dev?.includes('tauri dev'), 'scripts.dev must contain tauri dev');
   assert(pkgJson.scripts?.dev?.includes('prepare.js --dev'), 'scripts.dev must run prepare.js in dev mode');
   assert(pkgJson.scripts?.build?.includes('tauri build'), 'scripts.build must contain tauri build');
