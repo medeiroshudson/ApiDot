@@ -62,6 +62,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Normalize image name
+        id: image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: echo "image=${IMAGE,,}" >> "$GITHUB_OUTPUT"
+
       - name: Resolve Release Version
         id: version
         env:
@@ -95,7 +101,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ matrix.image }}
+          images: ${{ steps.image.outputs.image }}
           flavor: |
             latest=false
           tags: |
@@ -110,7 +116,7 @@ jobs:
           file: ${{ matrix.dockerfile }}
           target: runtime
           platforms: ${{ matrix.platform }}
-          outputs: 'type=image,name=${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true'
+          outputs: 'type=image,name=${{ steps.image.outputs.image }},push-by-digest=true,name-canonical=true,push=true'
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             NEXT_PUBLIC_APP_VERSION=${{ steps.version.outputs.tag }}
@@ -141,7 +147,7 @@ jobs:
       - name: Write image reference to job summary
         run: |
           echo "### Component: ${{ matrix.component }} (${{ matrix.arch }})" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Image:** \`${{ matrix.image }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image:** \`${{ steps.image.outputs.image }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Platform:** \`${{ matrix.platform }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Digest:** \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Tags:** merged in \`merge-container-manifests\`" >> "$GITHUB_STEP_SUMMARY"
@@ -159,6 +165,12 @@ jobs:
           - component: web
             image: ghcr.io/${{ github.repository }}-web
     steps:
+      - name: Normalize image name
+        id: image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: echo "image=${IMAGE,,}" >> "$GITHUB_OUTPUT"
+
       - name: Resolve Release Version
         id: version
         env:
@@ -202,7 +214,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ matrix.image }}
+          images: ${{ steps.image.outputs.image }}
           flavor: |
             latest=false
           tags: |
@@ -222,7 +234,7 @@ jobs:
           for f in "${files[@]}"; do
             digest=$(tr -d '[:space:]' < "$f")
             digest="${digest#sha256:}"
-            refs+=("${{ matrix.image }}@sha256:${digest}")
+            refs+=("${{ steps.image.outputs.image }}@sha256:${digest}")
           done
           mapfile -t tags <<< "${{ steps.meta.outputs.tags }}"
           tag_args=()
@@ -236,9 +248,9 @@ jobs:
       - name: Write manifest reference to job summary
         run: |
           set -euo pipefail
-          digest=$(docker buildx imagetools inspect "${{ matrix.image }}:${{ steps.version.outputs.tag }}" --raw | sha256sum | cut -d' ' -f1)
+          digest=$(docker buildx imagetools inspect "${{ steps.image.outputs.image }}:${{ steps.version.outputs.tag }}" --raw | sha256sum | cut -d' ' -f1)
           echo "### Component: ${{ matrix.component }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Image:** \`${{ matrix.image }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image:** \`${{ steps.image.outputs.image }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Manifest digest:** \`sha256:${digest}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Platforms:** \`linux/amd64\`, \`linux/arm64\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Tags:**" >> "$GITHUB_STEP_SUMMARY"
