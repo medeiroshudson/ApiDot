@@ -24,6 +24,18 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     API_BASE_URL="http://server:5000"
 RUN npm run build
 
+RUN if [ -f /app/.next/standalone/server.js ]; then \
+      mkdir -p /app/standalone-out && cp -a /app/.next/standalone/. /app/standalone-out/; \
+    elif [ -f /app/.next/standalone/app/server.js ]; then \
+      mkdir -p /app/standalone-out && \
+      cp -a /app/.next/standalone/. /app/standalone-out/ && \
+      cp -a /app/.next/standalone/app/. /app/standalone-out/; \
+    else \
+      echo "ERROR: server.js not found in .next/standalone" >&2; \
+      find /app/.next/standalone -maxdepth 3 >&2; \
+      exit 1; \
+    fi
+
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
@@ -34,7 +46,7 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 # Copy standalone build assets
-COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=build --chown=nextjs:nodejs /app/standalone-out ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs

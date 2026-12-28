@@ -179,7 +179,7 @@ function run() {
   const originalTripleForBinary = process.env.APIDOT_TARGET_TRIPLE;
   const mockTempBinary = path.join(desktopDir, '.tmp-mock-agent-binary');
   const mockTargetTriple = 'mock-unit-test-triple';
-  const mockTargetBinary = path.join(srcTauriDir, 'binaries', `apidot-agent-${mockTargetTriple}`);
+  const mockTargetBinary = path.join(srcTauriDir, 'binaries', `apidot-agent-${mockTargetTriple}${process.platform === 'win32' ? '.exe' : ''}`);
 
   try {
     fs.writeFileSync(mockTempBinary, 'MOCK_AGENT_BINARY_CONTENT');
