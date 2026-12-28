@@ -24,8 +24,8 @@ concurrency:
 
 jobs:
   build-and-push-containers:
-    name: Build & Push Container (${{ matrix.component }})
-    runs-on: ubuntu-latest
+    name: Build & Push Container (${{ matrix.component }} / ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -34,15 +34,39 @@ jobs:
             image: ghcr.io/${{ github.repository }}-server
             dockerfile: ./backend/Dockerfile
             context: ./backend
-            platforms: linux/amd64,linux/arm64
+            platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - component: server
+            image: ghcr.io/${{ github.repository }}-server
+            dockerfile: ./backend/Dockerfile
+            context: ./backend
+            platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
           - component: web
             image: ghcr.io/${{ github.repository }}-web
             dockerfile: ./frontend/Dockerfile
             context: ./frontend
-            platforms: linux/amd64,linux/arm64
+            platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - component: web
+            image: ghcr.io/${{ github.repository }}-web
+            dockerfile: ./frontend/Dockerfile
+            context: ./frontend
+            platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Normalize image name
+        id: image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: echo "image=${IMAGE,,}" >> "$GITHUB_OUTPUT"
 
       - name: Resolve Release Version
         id: version
@@ -63,8 +87,118 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.image.outputs.image }}
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=${{ steps.version.outputs.tag }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.tag != 'dev' && startsWith(steps.version.outputs.tag, 'v') }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          target: runtime
+          platforms: ${{ matrix.platform }}
+          outputs: 'type=image,name=${{ steps.image.outputs.image }},push-by-digest=true,name-canonical=true,push=true'
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_APP_VERSION=${{ steps.version.outputs.tag }}
+            APIDOT_VERSION=${{ steps.version.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.component }}-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}-${{ matrix.arch }}
+
+      - name: Export digest
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          digest="${digest#sha256:}"
+          if [ -z "$digest" ]; then
+            echo "Error: build did not produce a digest" >&2
+            exit 1
+          fi
+          printf '%s' "$digest" > "/tmp/digests/${{ matrix.component }}-${{ matrix.arch }}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.component }}-${{ matrix.arch }}
+          path: /tmp/digests/${{ matrix.component }}-${{ matrix.arch }}
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Write image reference to job summary
+        run: |
+          echo "### Component: ${{ matrix.component }} (${{ matrix.arch }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image:** \`${{ steps.image.outputs.image }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Platform:** \`${{ matrix.platform }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Digest:** \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Tags:** merged in \`merge-container-manifests\`" >> "$GITHUB_STEP_SUMMARY"
+
+  merge-container-manifests:
+    name: Merge Container Manifest (${{ matrix.component }})
+    needs: build-and-push-containers
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: server
+            image: ghcr.io/${{ github.repository }}-server
+          - component: web
+            image: ghcr.io/${{ github.repository }}-web
+    steps:
+      - name: Normalize image name
+        id: image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: echo "image=${IMAGE,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve Release Version
+        id: version
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          elif [ "$REF_NAME" = "dev" ]; then
+            TAG="dev"
+          else
+            TAG="dev"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download digests for ${{ matrix.component }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digest-${{ matrix.component }}-*
+          path: digests
+          merge-multiple: true
+
+      - name: List downloaded digests
+        run: ls -la digests/
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -80,34 +214,45 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ matrix.image }}
+          images: ${{ steps.image.outputs.image }}
           flavor: |
             latest=false
           tags: |
             type=raw,value=${{ steps.version.outputs.tag }}
             type=raw,value=latest,enable=${{ steps.version.outputs.tag != 'dev' && startsWith(steps.version.outputs.tag, 'v') }}
 
-      - name: Build and push Docker image
-        id: build
-        uses: docker/build-push-action@v6
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.dockerfile }}
-          push: true
-          platforms: ${{ matrix.platforms }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            NEXT_PUBLIC_APP_VERSION=${{ steps.version.outputs.tag }}
-            APIDOT_VERSION=${{ steps.version.outputs.tag }}
-          cache-from: type=gha,scope=${{ matrix.component }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
-
-      - name: Write image reference to job summary
+      - name: Create multi-arch manifest and push tags
         run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(digests/*)
+          if [ "${#files[@]}" -ne 2 ]; then
+            echo "Error: expected 2 digests (amd64, arm64) for ${{ matrix.component }}, found ${#files[@]}" >&2
+            exit 1
+          fi
+          refs=()
+          for f in "${files[@]}"; do
+            digest=$(tr -d '[:space:]' < "$f")
+            digest="${digest#sha256:}"
+            refs+=("${{ steps.image.outputs.image }}@sha256:${digest}")
+          done
+          mapfile -t tags <<< "${{ steps.meta.outputs.tags }}"
+          tag_args=()
+          for tag in "${tags[@]}"; do
+            if [ -n "$tag" ]; then
+              tag_args+=(-t "$tag")
+            fi
+          done
+          docker buildx imagetools create "${tag_args[@]}" "${refs[@]}"
+
+      - name: Write manifest reference to job summary
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect "${{ steps.image.outputs.image }}:${{ steps.version.outputs.tag }}" --raw | sha256sum | cut -d' ' -f1)
           echo "### Component: ${{ matrix.component }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Image:** \`${{ matrix.image }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Digest:** \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image:** \`${{ steps.image.outputs.image }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Manifest digest:** \`sha256:${digest}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Platforms:** \`linux/amd64\`, \`linux/arm64\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Tags:**" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           echo "${{ steps.meta.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
@@ -203,7 +348,7 @@ jobs:
   publish-github-release:
     name: Publish Release to GitHub
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: [build-and-push-containers, build-agent-binaries]
+    needs: [merge-container-manifests, build-agent-binaries]
     runs-on: ubuntu-latest
     permissions:
       contents: write
