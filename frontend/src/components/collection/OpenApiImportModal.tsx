@@ -228,7 +228,7 @@ export function OpenApiImportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="openapi-import-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
     >
       <div
         ref={modalRef}
@@ -329,7 +329,7 @@ export function OpenApiImportModal({
                     onChange={handleUrlChange}
                     disabled={isLoading}
                     placeholder={t('openApiImport.specUrlPlaceholder')}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-hidden focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
                   />
                 </div>
                 <p className="text-[11px] text-zinc-500 mt-1">
@@ -351,7 +351,7 @@ export function OpenApiImportModal({
                   onChange={handleRawContentChange}
                   disabled={isLoading}
                   placeholder={t('openApiImport.rawContentPlaceholder')}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50 resize-y"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-hidden focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50 resize-y"
                 />
                 <p className="text-[11px] text-zinc-500 mt-1">
                   {t('openApiImport.rawContentHelp')}
@@ -382,7 +382,7 @@ export function OpenApiImportModal({
                 onChange={(e) => setName(e.target.value)}
                 disabled={isLoading}
                 placeholder={namePlaceholder}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-hidden focus:ring-1 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
               />
               {suggestedName && !name && (
                 <div className="flex items-center gap-1.5 mt-1.5 text-xs text-zinc-400">
@@ -415,7 +415,7 @@ export function OpenApiImportModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-purple-600 hover:bg-purple-500 rounded-lg transition-colors disabled:opacity-50 disabled:pointer-events-none shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-purple-600 hover:bg-purple-500 rounded-lg transition-colors disabled:opacity-50 disabled:pointer-events-none shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

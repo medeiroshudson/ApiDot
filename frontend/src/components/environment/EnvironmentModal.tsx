@@ -439,7 +439,7 @@ export function EnvironmentModal({
   return (
     <div
       data-testid="environment-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
@@ -464,7 +464,7 @@ export function EnvironmentModal({
             type="button"
             onClick={onClose}
             aria-label={t('environments.closeModal')}
-            className="p-1.5 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="p-1.5 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-neutral-400"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -621,13 +621,13 @@ export function EnvironmentModal({
                         handleAddEnvironment();
                       }
                     }}
-                    className="flex-1 bg-neutral-900 border border-neutral-800 rounded px-2.5 py-1.5 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                    className="flex-1 bg-neutral-900 border border-neutral-800 rounded-sm px-2.5 py-1.5 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-neutral-400"
                   />
                   <button
                     type="button"
                     onClick={handleAddEnvironment}
                     aria-label={t('environments.addEnvironment')}
-                    className="p-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors"
+                    className="p-1.5 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white transition-colors"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -668,10 +668,10 @@ export function EnvironmentModal({
                             tabIndex={isSelected ? 0 : -1}
                             onClick={() => setSelectedEnvName(env.name)}
                             onKeyDown={(e) => handleEnvTabKeyDown(e, envIdx)}
-                            className="flex-1 text-left truncate flex items-center justify-between focus:outline-none"
+                            className="flex-1 text-left truncate flex items-center justify-between focus:outline-hidden"
                           >
                             <span className="truncate">{env.name}</span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-neutral-900/60 text-neutral-400 border border-neutral-800 ml-1">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded-sm bg-neutral-900/60 text-neutral-400 border border-neutral-800 ml-1">
                               {env.variables.length}
                             </span>
                           </button>
@@ -681,7 +681,7 @@ export function EnvironmentModal({
                             onClick={() => handleDeleteEnvironment(env.name)}
                             aria-label={t('environments.deleteEnvironmentAria', { name: env.name })}
                             title={t('environments.deleteEnvironmentAria', { name: env.name })}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-neutral-500 hover:text-rose-400 rounded transition-opacity ml-1.5"
+                            className="opacity-0 group-hover:opacity-100 p-1 text-neutral-500 hover:text-rose-400 rounded-sm transition-opacity ml-1.5"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -750,7 +750,7 @@ export function EnvironmentModal({
                         setSelectedEnvName(e.target.value);
                         onSelectActiveEnvironment?.(e.target.value || null);
                       }}
-                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-neutral-400 cursor-pointer"
+                      className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 rounded-sm px-2.5 py-1.5 focus:outline-hidden focus:ring-2 focus:ring-neutral-400 cursor-pointer"
                     >
                       {envList.map((e) => (
                         <option key={e.name} value={e.name}>
@@ -805,7 +805,7 @@ export function EnvironmentModal({
                             <td className="py-2.5 px-3">
                               <span
                                 data-testid={`scope-badge-${item.key}`}
-                                className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-sans font-medium border ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-sans font-medium border ${
                                   isEnvScope
                                     ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/80'
                                     : isCollectionScope
@@ -820,7 +820,7 @@ export function EnvironmentModal({
                               {item.overrodeExisting ? (
                                 <span
                                   data-testid="override-indicator"
-                                  className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-sans font-semibold bg-amber-950/60 text-amber-300 border border-amber-800/80"
+                                  className="inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-sans font-semibold bg-amber-950/60 text-amber-300 border border-amber-800/80"
                                 >
                                   {t('environments.overridden')}
                                 </span>

@@ -175,7 +175,7 @@ function TreeNode({
             handleInsert(e);
           }
         }}
-        className={`group flex items-center justify-between py-1 px-2 rounded hover:bg-neutral-800/80 cursor-pointer transition-colors focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+        className={`group flex items-center justify-between py-1 px-2 rounded-sm hover:bg-neutral-800/80 cursor-pointer transition-colors focus:outline-hidden focus:ring-1 focus:ring-blue-500 ${
           depth > 0 ? 'ml-3 border-l border-neutral-800 pl-2' : ''
         }`}
         title={t('dependencyLinker.clickToInsert', { token })}
@@ -187,7 +187,7 @@ function TreeNode({
               aria-label={isExpanded ? t('dependencyLinker.collapse', { label }) : t('dependencyLinker.expand', { label })}
               onClick={handleToggle}
               onKeyDown={(e) => e.stopPropagation()}
-              className="p-0.5 text-neutral-400 hover:text-white rounded hover:bg-neutral-700/60"
+              className="p-0.5 text-neutral-400 hover:text-white rounded-sm hover:bg-neutral-700/60"
             >
               {isExpanded ? (
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -211,7 +211,7 @@ function TreeNode({
             title={t('dependencyLinker.copyToken')}
             onClick={handleCopy}
             onKeyDown={(e) => e.stopPropagation()}
-            className="p-1 text-neutral-400 hover:text-neutral-100 rounded hover:bg-neutral-700/80 transition-colors"
+            className="p-1 text-neutral-400 hover:text-neutral-100 rounded-sm hover:bg-neutral-700/80 transition-colors"
           >
             {isCopied ? (
               <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -219,7 +219,7 @@ function TreeNode({
               <Copy className="w-3.5 h-3.5" />
             )}
           </button>
-          <span className="text-[10px] text-neutral-500 bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded flex items-center gap-1 text-neutral-400">
+          <span className="text-[10px] text-neutral-500 bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded-sm flex items-center gap-1 text-neutral-400">
             <span>{t('dependencyLinker.insert')}</span>
             <ArrowRight className="w-2.5 h-2.5" />
           </span>
@@ -434,7 +434,7 @@ export function DependencyLinkerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="dependency-linker-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fade-in"
     >
       <div className="relative w-full max-w-4xl h-[620px] bg-neutral-900 border border-neutral-800 rounded-xl shadow-2xl flex flex-col overflow-hidden text-neutral-100">
         {/* Header */}
@@ -457,7 +457,7 @@ export function DependencyLinkerModal({
             type="button"
             aria-label={t('dependencyLinker.closeAria')}
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors focus:outline-hidden focus:ring-1 focus:ring-neutral-500"
           >
             <X className="w-4 h-4" />
           </button>
@@ -478,7 +478,7 @@ export function DependencyLinkerModal({
                   aria-label={t('dependencyLinker.searchAria')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-8 pl-8 pr-3 text-xs bg-neutral-900 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full h-8 pl-8 pr-3 text-xs bg-neutral-900 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -501,7 +501,7 @@ export function DependencyLinkerModal({
                       onClick={() => setSelectedRequestId(req.id)}
                       className={`w-full text-left p-2.5 rounded-lg border transition-all flex flex-col gap-1 ${
                         isSelected
-                          ? 'bg-blue-950/30 border-blue-600/80 shadow-sm'
+                          ? 'bg-blue-950/30 border-blue-600/80 shadow-xs'
                           : 'bg-neutral-900/60 border-neutral-800/80 hover:border-neutral-700 hover:bg-neutral-850'
                       }`}
                     >
@@ -512,7 +512,7 @@ export function DependencyLinkerModal({
                         </span>
                         {reqStatus && (
                           <span
-                            className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-medium ${
+                            className={`text-[10px] px-1.5 py-0.2 rounded-sm font-mono font-medium ${
                               reqStatus >= 200 && reqStatus < 300
                                 ? 'text-emerald-400 bg-emerald-950/50'
                                 : 'text-amber-400 bg-amber-950/50'
@@ -564,7 +564,7 @@ export function DependencyLinkerModal({
                         aria-selected={isActive}
                         aria-controls={`dep-panel-${tab.id}`}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors focus:outline-none ${
+                        className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors focus:outline-hidden ${
                           isActive
                             ? 'border-blue-500 text-white'
                             : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -639,14 +639,14 @@ export function DependencyLinkerModal({
                                   );
                                 }
                               }}
-                              className="text-xs font-mono text-emerald-400 cursor-pointer p-2 hover:bg-neutral-800 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="text-xs font-mono text-emerald-400 cursor-pointer p-2 hover:bg-neutral-800 rounded-sm focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                             >
                               {String(parsedBody)}
                             </div>
                           )}
                         </div>
                       ) : (
-                        <div className="text-xs text-neutral-400 p-4 bg-neutral-950 rounded border border-neutral-800">
+                        <div className="text-xs text-neutral-400 p-4 bg-neutral-950 rounded-sm border border-neutral-800">
                           {selectedRequest.response.body !== undefined && selectedRequest.response.body !== null ? (
                             <div
                               role="button"
@@ -664,7 +664,7 @@ export function DependencyLinkerModal({
                                   );
                                 }
                               }}
-                              className="font-mono text-neutral-300 cursor-pointer hover:underline focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="font-mono text-neutral-300 cursor-pointer hover:underline focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                             >
                               {String(selectedRequest.response.body)}
                             </div>
@@ -713,7 +713,7 @@ export function DependencyLinkerModal({
                                     handleInsert(headerToken);
                                   }
                                 }}
-                                className="group flex items-center justify-between p-2.5 rounded-lg bg-neutral-950/80 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800/80 cursor-pointer transition-all focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                className="group flex items-center justify-between p-2.5 rounded-lg bg-neutral-950/80 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800/80 cursor-pointer transition-all focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                               >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                   <span className="text-xs font-mono font-semibold text-sky-400">
@@ -733,7 +733,7 @@ export function DependencyLinkerModal({
                                       handleCopyToken(headerToken);
                                     }}
                                     onKeyDown={(e) => e.stopPropagation()}
-                                    className="p-1 text-neutral-400 hover:text-neutral-100 rounded hover:bg-neutral-700/80 transition-colors"
+                                    className="p-1 text-neutral-400 hover:text-neutral-100 rounded-sm hover:bg-neutral-700/80 transition-colors"
                                   >
                                     {isCopied ? (
                                       <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -741,7 +741,7 @@ export function DependencyLinkerModal({
                                       <Copy className="w-3.5 h-3.5" />
                                     )}
                                   </button>
-                                  <span className="text-[10px] text-neutral-500 bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded flex items-center gap-1 text-neutral-400">
+                                  <span className="text-[10px] text-neutral-500 bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded-sm flex items-center gap-1 text-neutral-400">
                                     <span>{t('dependencyLinker.insert')}</span>
                                     <ArrowRight className="w-2.5 h-2.5" />
                                   </span>
@@ -786,11 +786,11 @@ export function DependencyLinkerModal({
                               );
                             }
                           }}
-                          className="group flex items-center justify-between p-4 rounded-lg bg-neutral-950/80 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800/80 cursor-pointer transition-all focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="group flex items-center justify-between p-4 rounded-lg bg-neutral-950/80 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800/80 cursor-pointer transition-all focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                         >
                           <div className="flex items-center gap-3">
                             <span
-                              className={`text-lg font-mono font-bold px-2.5 py-1 rounded border ${
+                              className={`text-lg font-mono font-bold px-2.5 py-1 rounded-sm border ${
                                 statusCode >= 200 && statusCode < 300
                                   ? 'text-emerald-400 bg-emerald-950/60 border-emerald-800/80'
                                   : 'text-amber-400 bg-amber-950/60 border-amber-800/80'
@@ -819,7 +819,7 @@ export function DependencyLinkerModal({
                                 );
                               }}
                               onKeyDown={(e) => e.stopPropagation()}
-                              className="p-1.5 text-neutral-400 hover:text-neutral-100 rounded hover:bg-neutral-700/80 transition-colors"
+                              className="p-1.5 text-neutral-400 hover:text-neutral-100 rounded-sm hover:bg-neutral-700/80 transition-colors"
                             >
                               {copiedToken ===
                               `{{$request['${selectedRequest.id}'].response.status}}` ? (
@@ -828,7 +828,7 @@ export function DependencyLinkerModal({
                                 <Copy className="w-4 h-4" />
                               )}
                             </button>
-                            <span className="text-xs text-neutral-400 bg-neutral-900 border border-neutral-800 px-2 py-1 rounded flex items-center gap-1">
+                            <span className="text-xs text-neutral-400 bg-neutral-900 border border-neutral-800 px-2 py-1 rounded-sm flex items-center gap-1">
                               <span>{t('dependencyLinker.insert')}</span>
                               <ArrowRight className="w-3 h-3" />
                             </span>

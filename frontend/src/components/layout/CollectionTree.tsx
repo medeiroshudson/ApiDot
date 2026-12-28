@@ -604,7 +604,7 @@ export function CollectionTree({
         onClick={() => handleSelect('request', req.id, req)}
         onContextMenu={(e) => handleContextMenu(e, 'request', req)}
         style={{ paddingLeft: `${depth * 14 + 10}px` }}
-        className={`group flex items-center justify-between pr-2 py-1 rounded transition-colors cursor-pointer ${
+        className={`group flex items-center justify-between pr-2 py-1 rounded-sm transition-colors cursor-pointer ${
           isSelected
             ? 'bg-neutral-800 text-white font-medium'
             : 'text-neutral-300 hover:text-white hover:bg-neutral-800/60'
@@ -643,7 +643,7 @@ export function CollectionTree({
           onClick={() => handleSelect('folder', folder.id, folder)}
           onContextMenu={(e) => handleContextMenu(e, 'folder', folder)}
           style={{ paddingLeft: `${depth * 14 + 10}px` }}
-          className={`group flex items-center justify-between pr-2 py-1 rounded transition-colors cursor-pointer ${
+          className={`group flex items-center justify-between pr-2 py-1 rounded-sm transition-colors cursor-pointer ${
             isSelected
               ? 'bg-neutral-800 text-white font-medium'
               : 'text-neutral-300 hover:text-white hover:bg-neutral-800/60'
@@ -658,7 +658,7 @@ export function CollectionTree({
                   : t('sidebar.expandFolder', { name: folder.name })
               }
               onClick={(e) => toggleCollapse(folder.id, e)}
-              className="p-0.5 text-neutral-400 hover:text-white rounded"
+              className="p-0.5 text-neutral-400 hover:text-white rounded-sm"
             >
               {isExpanded ? (
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -718,7 +718,7 @@ export function CollectionTree({
                 style={{ paddingLeft: `${(depth + 1) * 14 + 10}px` }}
                 className="flex items-center gap-1.5 pr-2 py-1"
               >
-                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border text-blue-400 bg-blue-950/60 border-blue-800/80 shrink-0">
+                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-sm border text-blue-400 bg-blue-950/60 border-blue-800/80 shrink-0">
                   REQ
                 </span>
                 <InlineNodeInput
@@ -752,7 +752,7 @@ export function CollectionTree({
           onClick={() => handleSelect('collection', col.id, col)}
           onContextMenu={(e) => handleContextMenu(e, 'collection', col)}
           style={{ paddingLeft: '8px' }}
-          className={`group flex items-center justify-between pr-2 py-1 rounded transition-colors cursor-pointer ${
+          className={`group flex items-center justify-between pr-2 py-1 rounded-sm transition-colors cursor-pointer ${
             isSelected
               ? 'bg-neutral-800 text-white font-medium'
               : 'text-neutral-300 hover:text-white hover:bg-neutral-800/60'
@@ -767,7 +767,7 @@ export function CollectionTree({
                   : t('sidebar.expandCollection', { name: col.name })
               }
               onClick={(e) => toggleCollapse(col.id, e)}
-              className="p-0.5 text-neutral-400 hover:text-white rounded"
+              className="p-0.5 text-neutral-400 hover:text-white rounded-sm"
             >
               {isExpanded ? (
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -814,7 +814,7 @@ export function CollectionTree({
                     e.stopPropagation();
                     (onOpenCollectionSettings ?? onOpenSettings)?.(col);
                   }}
-                  className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors cursor-pointer"
+                  className="p-1 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-700/60 transition-colors cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5" />
                 </button>
@@ -854,7 +854,7 @@ export function CollectionTree({
                 style={{ paddingLeft: `${(depth + 1) * 14 + 10}px` }}
                 className="flex items-center gap-1.5 pr-2 py-1"
               >
-                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border text-blue-400 bg-blue-950/60 border-blue-800/80 shrink-0">
+                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-sm border text-blue-400 bg-blue-950/60 border-blue-800/80 shrink-0">
                   REQ
                 </span>
                 <InlineNodeInput
@@ -906,7 +906,7 @@ export function CollectionTree({
                 aria-haspopup="true"
                 aria-expanded={isNewMenuOpen}
                 onClick={handleNewButtonClick}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer shadow-sm"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('sidebar.new')}</span>
@@ -918,7 +918,7 @@ export function CollectionTree({
                 aria-label={t('sidebar.reloadTree')}
                 disabled={isLoading}
                 onClick={() => onReload?.()}
-                className="p-1 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors disabled:opacity-40 cursor-pointer"
+                className="p-1 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors disabled:opacity-40 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-blue-400' : ''}`}
@@ -941,7 +941,7 @@ export function CollectionTree({
               onChange={(e) => handleFilterChange(e.target.value)}
               placeholder={t('sidebar.filterPlaceholder')}
               aria-label={t('sidebar.filterAriaLabel')}
-              className="w-full bg-neutral-900 border border-neutral-800 rounded px-2 pl-7 py-1 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-neutral-700 focus:ring-1 focus:ring-neutral-700 transition-colors"
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm px-2 pl-7 py-1 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-hidden focus:border-neutral-700 focus:ring-1 focus:ring-neutral-700 transition-colors"
             />
           </div>
         )}
@@ -973,7 +973,7 @@ export function CollectionTree({
             type="button"
             data-testid="create-workspace-empty-state-btn"
             onClick={() => onCreateWorkspaceClick?.()}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('sidebar.createWorkspace')}</span>
@@ -983,7 +983,7 @@ export function CollectionTree({
         <div
           role="tree"
           aria-label={t('sidebar.collectionsTree')}
-          className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden space-y-0.5 min-h-[120px] focus:outline-none"
+          className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden space-y-0.5 min-h-[120px] focus:outline-hidden"
         >
           {displayedTree && displayedTree.collections.length > 0 ? (
             displayedTree.collections.map(renderCollection)
@@ -1046,7 +1046,7 @@ export function CollectionTree({
           onKeyDown={(e) => {
             if (e.key === 'Escape') setDeleteModal(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-100"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-100"
         >
           <div className="bg-zinc-900 border border-zinc-800 rounded-lg max-w-sm w-full p-4 shadow-2xl shadow-black/80 space-y-4">
             <div className="flex items-start gap-3">
@@ -1070,7 +1070,7 @@ export function CollectionTree({
               <button
                 type="button"
                 onClick={() => setDeleteModal(null)}
-                className="px-3 py-1.5 text-xs font-medium rounded text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded-sm text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors"
               >
                 {t('common.cancel')}
               </button>
@@ -1085,7 +1085,7 @@ export function CollectionTree({
                     await onDeleteFolder?.(id);
                   }
                 }}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-rose-600 hover:bg-rose-500 text-white transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded-sm bg-rose-600 hover:bg-rose-500 text-white transition-colors"
               >
                 {t('common.delete')}
               </button>

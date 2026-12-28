@@ -121,12 +121,12 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
       };
 
       const textareaClasses = [
-        'w-full min-h-[36px] py-2 pl-3 pr-8 text-xs sm:text-sm bg-neutral-900/90 border rounded-md text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 font-mono transition-all disabled:opacity-50 disabled:cursor-not-allowed break-all resize-none leading-snug',
+        'w-full min-h-[36px] py-2 pl-3 pr-8 text-xs sm:text-sm bg-neutral-900/90 border rounded-md text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-1 font-mono transition-all disabled:opacity-50 disabled:cursor-not-allowed break-all resize-none leading-snug',
         isFocused
           ? (maxRows ? 'overflow-y-auto' : 'max-h-[84px] overflow-y-auto')
           : 'max-h-[36px] overflow-hidden truncate',
         error
-          ? 'border-rose-500 focus:ring-rose-500 shadow-sm shadow-rose-950/40'
+          ? 'border-rose-500 focus:ring-rose-500 shadow-xs shadow-rose-950/40'
           : isFocused
             ? 'border-blue-500 ring-1 ring-blue-500/30'
             : 'border-neutral-700/80 hover:border-neutral-600',
@@ -161,9 +161,9 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
     }
 
     const inputClasses = [
-      'h-9 w-full pl-3 pr-8 text-xs sm:text-sm bg-neutral-900/90 border rounded-md text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 font-mono transition-all disabled:opacity-50 disabled:cursor-not-allowed',
+      'h-9 w-full pl-3 pr-8 text-xs sm:text-sm bg-neutral-900/90 border rounded-md text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-1 font-mono transition-all disabled:opacity-50 disabled:cursor-not-allowed',
       error
-        ? 'border-rose-500 focus:ring-rose-500 shadow-sm shadow-rose-950/40'
+        ? 'border-rose-500 focus:ring-rose-500 shadow-xs shadow-rose-950/40'
         : 'border-neutral-700/80 hover:border-neutral-600 focus:border-blue-500 focus:ring-blue-500/30',
       className,
     ]

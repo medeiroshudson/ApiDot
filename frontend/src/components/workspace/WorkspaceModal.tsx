@@ -152,7 +152,7 @@ export function WorkspaceModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="workspace-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) {
           onClose();
@@ -223,7 +223,7 @@ export function WorkspaceModal({
               maxLength={200}
               placeholder={t('workspaceModal.namePlaceholder')}
               aria-label={t('workspaceModal.nameLabel')}
-              className="w-full px-3 py-2 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors disabled:opacity-50"
+              className="w-full px-3 py-2 text-xs bg-neutral-950 border border-neutral-800 rounded-lg text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-colors disabled:opacity-50"
             />
             <div className="flex justify-between items-center text-[11px] text-neutral-400">
               <span>{t('workspaceModal.maxChars')}</span>
@@ -246,7 +246,7 @@ export function WorkspaceModal({
             <button
               type="submit"
               disabled={isSubmitDisabled}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-hidden focus:ring-2 focus:ring-blue-500/40"
             >
               {isSubmitting ? (
                 <>

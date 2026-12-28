@@ -522,7 +522,7 @@ export function RequestEditor({
                   }
                 }}
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
-                className={`px-3 sm:px-4 py-2 text-xs font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 ${
+                className={`px-3 sm:px-4 py-2 text-xs font-medium border-b-2 transition-colors focus:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 ${
                   isActive
                     ? 'border-blue-500 text-white'
                     : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -574,7 +574,7 @@ export function RequestEditor({
               value={auth.type}
               disabled={isLoading}
               onChange={(e) => handleAuthTypeChange(e.target.value as AuthConfig['type'])}
-              className="bg-neutral-900 border border-neutral-800 text-xs rounded-md px-3 py-1.5 text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500 block w-full sm:w-64"
+              className="bg-neutral-900 border border-neutral-800 text-xs rounded-md px-3 py-1.5 text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500 block w-full sm:w-64"
             >
               <option value="inherit">{t('request.authInherit')}</option>
               <option value="none">{t('request.authNone')}</option>
@@ -604,7 +604,7 @@ export function RequestEditor({
                 value={auth.token || ''}
                 disabled={isLoading}
                 onChange={(e) => handleAuthFieldChange('token', e.target.value)}
-                className="w-full sm:w-96 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full sm:w-96 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
               />
             </div>
           )}
@@ -623,7 +623,7 @@ export function RequestEditor({
                   value={auth.username || ''}
                   disabled={isLoading}
                   onChange={(e) => handleAuthFieldChange('username', e.target.value)}
-                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div className="space-y-1">
@@ -638,7 +638,7 @@ export function RequestEditor({
                   value={auth.password || ''}
                   disabled={isLoading}
                   onChange={(e) => handleAuthFieldChange('password', e.target.value)}
-                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -658,7 +658,7 @@ export function RequestEditor({
                   value={auth.key || ''}
                   disabled={isLoading}
                   onChange={(e) => handleAuthFieldChange('key', e.target.value)}
-                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div className="space-y-1">
@@ -673,7 +673,7 @@ export function RequestEditor({
                   value={auth.value || ''}
                   disabled={isLoading}
                   onChange={(e) => handleAuthFieldChange('value', e.target.value)}
-                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full sm:w-80 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -726,7 +726,7 @@ export function RequestEditor({
                 aria-label={t('request.formatHeadersAria')}
                 onClick={handleFormatHeaders}
                 disabled={isLoading || !headers.trim()}
-                className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-hidden focus:ring-1 focus:ring-blue-500"
               >
                 <Sparkles className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
                 <span>{t('request.formatJson')}</span>
@@ -785,16 +785,16 @@ export function RequestEditor({
               <div
                 role="radiogroup"
                 aria-label={t('request.bodyTypeAria')}
-                className="flex items-center gap-1 bg-neutral-900 border border-neutral-800 rounded p-0.5 text-xs"
+                className="flex items-center gap-1 bg-neutral-900 border border-neutral-800 rounded-sm p-0.5 text-xs"
               >
                 <button
                   type="button"
                   role="radio"
                   aria-checked={bodyFormat === 'none'}
                   onClick={() => setBodyFormat('none')}
-                  className={`px-2 py-0.5 rounded transition-colors ${
+                  className={`px-2 py-0.5 rounded-sm transition-colors ${
                     bodyFormat === 'none'
-                      ? 'bg-neutral-800 text-white font-medium shadow-sm'
+                      ? 'bg-neutral-800 text-white font-medium shadow-xs'
                       : 'text-neutral-400 hover:text-neutral-200'
                   }`}
                 >
@@ -805,9 +805,9 @@ export function RequestEditor({
                   role="radio"
                   aria-checked={bodyFormat === 'text'}
                   onClick={() => setBodyFormat('text')}
-                  className={`px-2 py-0.5 rounded transition-colors ${
+                  className={`px-2 py-0.5 rounded-sm transition-colors ${
                     bodyFormat === 'text'
-                      ? 'bg-neutral-800 text-white font-medium shadow-sm'
+                      ? 'bg-neutral-800 text-white font-medium shadow-xs'
                       : 'text-neutral-400 hover:text-neutral-200'
                   }`}
                 >
@@ -818,9 +818,9 @@ export function RequestEditor({
                   role="radio"
                   aria-checked={bodyFormat === 'json'}
                   onClick={() => setBodyFormat('json')}
-                  className={`px-2 py-0.5 rounded transition-colors ${
+                  className={`px-2 py-0.5 rounded-sm transition-colors ${
                     bodyFormat === 'json'
-                      ? 'bg-neutral-800 text-white font-medium shadow-sm'
+                      ? 'bg-neutral-800 text-white font-medium shadow-xs'
                       : 'text-neutral-400 hover:text-neutral-200'
                   }`}
                 >
@@ -847,7 +847,7 @@ export function RequestEditor({
                   aria-label={t('request.formatJson')}
                   onClick={handleFormatJson}
                   disabled={isLoading || !body.trim()}
-                  className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
                   <span>{t('request.formatJson')}</span>
@@ -940,7 +940,7 @@ export function RequestEditor({
             title={t('request.saveTooltip')}
             onClick={handleSave}
             disabled={isLoading || isSaving}
-            className="h-7 px-2.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+            className="h-7 px-2.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors border border-neutral-700/60 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-hidden focus:ring-1 focus:ring-blue-500 cursor-pointer"
           >
             {isSaving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-neutral-400" aria-hidden="true" />
@@ -1016,7 +1016,7 @@ export function RequestEditor({
                 type="button"
                 aria-label={t('request.clearUrl')}
                 onClick={() => handleUrlChange('')}
-                className="absolute right-2 top-2.5 text-neutral-400 hover:text-neutral-200 p-1 rounded hover:bg-neutral-800 transition-colors focus:outline-none"
+                className="absolute right-2 top-2.5 text-neutral-400 hover:text-neutral-200 p-1 rounded-sm hover:bg-neutral-800 transition-colors focus:outline-hidden"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1024,7 +1024,7 @@ export function RequestEditor({
           </div>
 
           {/* Split Send Button: [ Enviar | ▾ ] */}
-          <div ref={sendMenuRef} className="relative inline-flex rounded-md shadow-sm h-9 shrink-0 items-start">
+          <div ref={sendMenuRef} className="relative inline-flex rounded-md shadow-xs h-9 shrink-0 items-start">
             <button
               type="button"
               aria-label={t('request.sendRequest')}
@@ -1037,7 +1037,7 @@ export function RequestEditor({
                   ? t('request.sendViaAgent')
                   : t('request.sendViaServer')
               }
-              className="h-9 px-3.5 rounded-l-md bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
+              className="h-9 px-3.5 rounded-l-md bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-hidden focus:ring-1 focus:ring-blue-400 cursor-pointer"
             >
               {isLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -1056,7 +1056,7 @@ export function RequestEditor({
               aria-expanded={isSendMenuOpen}
               onClick={() => setIsSendMenuOpen((prev) => !prev)}
               disabled={isLoading}
-              className="h-9 px-2 rounded-r-md bg-blue-700 hover:bg-blue-600 border-l border-blue-500/40 text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-1 focus:ring-blue-400 disabled:opacity-50 cursor-pointer"
+              className="h-9 px-2 rounded-r-md bg-blue-700 hover:bg-blue-600 border-l border-blue-500/40 text-white flex items-center justify-center transition-colors focus:outline-hidden focus:ring-1 focus:ring-blue-400 disabled:opacity-50 cursor-pointer"
             >
               <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -1146,7 +1146,7 @@ export function RequestEditor({
                 onClick={() => handleMobilePaneChange('request')}
                 className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                   currentMobilePane === 'request'
-                    ? 'bg-neutral-800 text-white shadow-sm'
+                    ? 'bg-neutral-800 text-white shadow-xs'
                     : 'text-neutral-400 hover:text-neutral-200'
                 }`}
               >
@@ -1158,14 +1158,14 @@ export function RequestEditor({
                 onClick={() => handleMobilePaneChange('response')}
                 className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                   currentMobilePane === 'response'
-                    ? 'bg-neutral-800 text-white shadow-sm'
+                    ? 'bg-neutral-800 text-white shadow-xs'
                     : 'text-neutral-400 hover:text-neutral-200'
                 }`}
               >
                 <span>{t('request.mobileResponseTab')}</span>
                 {typeof responseStatusCode === 'number' && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-sm font-bold ${
                       responseStatusCode >= 200 && responseStatusCode < 300
                         ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                         : 'bg-rose-950 text-rose-400 border border-rose-800'

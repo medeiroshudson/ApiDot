@@ -3,16 +3,15 @@
   "version": "0.6.0",
   "private": true,
   "scripts": {
-    "prepare": "node prepare.js",
     "icon": "tauri icon app-icon.svg",
     "dev": "node prepare.js --dev && tauri dev",
     "build": "npm --prefix ../frontend run build:desktop && node prepare.js && tauri build",
     "test": "node validate-config.js && node validate-sidecar.js && node validate-storage.js && node validate-menu.js && node validate-assets.js && node validate-icons.js && node validate-prepare.js"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.0.0"
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

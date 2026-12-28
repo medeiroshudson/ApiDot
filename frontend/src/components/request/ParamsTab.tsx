@@ -328,7 +328,7 @@ export function ParamsTab({
             {t('request.pathParamsTitle')}
           </h3>
           {pathParamNames.length > 0 && (
-            <span className="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded font-mono">
+            <span className="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded-sm font-mono">
               {pathParamNames.length}
             </span>
           )}
@@ -368,7 +368,7 @@ export function ParamsTab({
                         placeholder={t('request.paramValueFor', { name })}
                         value={pathParams[name] ?? ''}
                         onChange={(e) => handlePathParamChange(name, e.target.value)}
-                        className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition-all disabled:opacity-50"
+                        className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-hidden transition-all disabled:opacity-50"
                       />
                     </td>
                   </tr>
@@ -387,7 +387,7 @@ export function ParamsTab({
             {t('request.queryParamsTitle')}
           </h3>
           {queryRows.length > 0 && (
-            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.2 rounded font-mono">
+            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.2 rounded-sm font-mono">
               {queryRows.length}
             </span>
           )}
@@ -429,7 +429,7 @@ export function ParamsTab({
                       checked={row.enabled}
                       disabled={disabled}
                       onChange={(e) => handleRowToggle(row.id, e.target.checked)}
-                      className="rounded bg-neutral-900 border-neutral-700 text-blue-500 focus:ring-0 focus:ring-offset-0 cursor-pointer h-3.5 w-3.5"
+                      className="rounded-sm bg-neutral-900 border-neutral-700 text-blue-500 focus:ring-0 focus:ring-offset-0 cursor-pointer h-3.5 w-3.5"
                     />
                   </td>
                   <td className="px-2 py-1.5">
@@ -440,7 +440,7 @@ export function ParamsTab({
                       aria-label={t('request.paramKeyAria')}
                       value={row.key}
                       onChange={(e) => handleRowKeyChange(row.id, e.target.value)}
-                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-hidden transition-all disabled:opacity-50"
                     />
                   </td>
                   <td className="px-2 py-1.5">
@@ -451,7 +451,7 @@ export function ParamsTab({
                       aria-label={t('request.paramValueAria')}
                       value={row.value}
                       onChange={(e) => handleRowValueChange(row.id, e.target.value)}
-                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-hidden transition-all disabled:opacity-50"
                     />
                   </td>
                   <td className="px-2 py-1.5 font-sans">
@@ -462,7 +462,7 @@ export function ParamsTab({
                       aria-label={t('request.paramDescAria')}
                       value={row.description || ''}
                       onChange={(e) => handleRowDescriptionChange(row.id, e.target.value)}
-                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-300 placeholder-neutral-600 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-neutral-900/60 hover:bg-neutral-900 focus:bg-neutral-900 border border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-300 placeholder-neutral-600 outline-hidden transition-all disabled:opacity-50"
                     />
                   </td>
                   <td className="px-2.5 py-1.5 text-center">
@@ -472,7 +472,7 @@ export function ParamsTab({
                       aria-label={t('request.deleteParam')}
                       title={t('request.deleteParam')}
                       onClick={() => handleRowDelete(row.id)}
-                      className="text-neutral-500 hover:text-rose-400 hover:bg-neutral-800 p-1 rounded transition-colors focus:outline-none"
+                      className="text-neutral-500 hover:text-rose-400 hover:bg-neutral-800 p-1 rounded-sm transition-colors focus:outline-hidden"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -487,7 +487,7 @@ export function ParamsTab({
                     type="checkbox"
                     disabled
                     aria-label={t('request.newParamPlaceholder')}
-                    className="rounded bg-neutral-800 border-neutral-700 opacity-30 cursor-not-allowed h-3.5 w-3.5"
+                    className="rounded-sm bg-neutral-800 border-neutral-700 opacity-30 cursor-not-allowed h-3.5 w-3.5"
                   />
                 </td>
                 <td className="px-2 py-1.5">
@@ -506,7 +506,7 @@ export function ParamsTab({
                         handleCommitNewRow();
                       }
                     }}
-                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition-all disabled:opacity-50"
+                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-hidden transition-all disabled:opacity-50"
                   />
                 </td>
                 <td className="px-2 py-1.5">
@@ -524,7 +524,7 @@ export function ParamsTab({
                         handleCommitNewRow();
                       }
                     }}
-                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition-all disabled:opacity-50"
+                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-100 placeholder-neutral-500 outline-hidden transition-all disabled:opacity-50"
                   />
                 </td>
                 <td className="px-2 py-1.5 font-sans">
@@ -542,7 +542,7 @@ export function ParamsTab({
                         handleCommitNewRow();
                       }
                     }}
-                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded px-2.5 py-1 text-xs text-neutral-300 placeholder-neutral-600 outline-none transition-all disabled:opacity-50"
+                    className="w-full bg-transparent hover:bg-neutral-900/60 focus:bg-neutral-900 border border-dashed border-neutral-800/80 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 rounded-sm px-2.5 py-1 text-xs text-neutral-300 placeholder-neutral-600 outline-hidden transition-all disabled:opacity-50"
                   />
                 </td>
                 <td className="px-2.5 py-1.5 text-center">
@@ -551,7 +551,7 @@ export function ParamsTab({
                     disabled={disabled || !newKey.trim()}
                     aria-label={t('request.saveNewParam')}
                     onClick={handleCommitNewRow}
-                    className="text-neutral-500 hover:text-blue-400 hover:bg-neutral-800 p-1 rounded transition-colors disabled:opacity-20 disabled:hover:text-neutral-500 disabled:hover:bg-transparent"
+                    className="text-neutral-500 hover:text-blue-400 hover:bg-neutral-800 p-1 rounded-sm transition-colors disabled:opacity-20 disabled:hover:text-neutral-500 disabled:hover:bg-transparent"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>

@@ -406,7 +406,7 @@ export function CollectionSettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="collection-settings-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
     >
       <div
         ref={modalContentRef}
@@ -554,7 +554,7 @@ export function CollectionSettingsModal({
                   onChange={(e) => setName(e.target.value)}
                   disabled={isBusy}
                   placeholder={t('collectionSettings.collectionNamePlaceholder')}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -638,7 +638,7 @@ export function CollectionSettingsModal({
                   value={auth.type}
                   disabled={isBusy}
                   onChange={(e) => setAuth((prev) => ({ ...prev, type: e.target.value as AuthConfig['type'] }))}
-                  className="bg-neutral-950 border border-neutral-800 text-xs rounded-lg px-3 py-2 text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500 block w-full sm:w-64"
+                  className="bg-neutral-950 border border-neutral-800 text-xs rounded-lg px-3 py-2 text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500 block w-full sm:w-64"
                 >
                   <option value="none">{t('collectionSettings.authNone')}</option>
                   <option value="bearer">{t('collectionSettings.authBearer')}</option>
@@ -660,7 +660,7 @@ export function CollectionSettingsModal({
                     value={auth.token || ''}
                     disabled={isBusy}
                     onChange={(e) => setAuth((prev) => ({ ...prev, token: e.target.value }))}
-                    className="w-full sm:w-96 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full sm:w-96 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               )}
@@ -679,7 +679,7 @@ export function CollectionSettingsModal({
                       value={auth.username || ''}
                       disabled={isBusy}
                       onChange={(e) => setAuth((prev) => ({ ...prev, username: e.target.value }))}
-                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -694,7 +694,7 @@ export function CollectionSettingsModal({
                       value={auth.password || ''}
                       disabled={isBusy}
                       onChange={(e) => setAuth((prev) => ({ ...prev, password: e.target.value }))}
-                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 outline-hidden focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -714,7 +714,7 @@ export function CollectionSettingsModal({
                       value={auth.key || ''}
                       disabled={isBusy}
                       onChange={(e) => setAuth((prev) => ({ ...prev, key: e.target.value }))}
-                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -729,7 +729,7 @@ export function CollectionSettingsModal({
                       value={auth.value || ''}
                       disabled={isBusy}
                       onChange={(e) => setAuth((prev) => ({ ...prev, value: e.target.value }))}
-                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full sm:w-80 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-200 font-mono outline-hidden focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -754,7 +754,7 @@ export function CollectionSettingsModal({
                     setSpecUrl(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 font-mono"
                 />
               </div>
 
@@ -783,7 +783,7 @@ export function CollectionSettingsModal({
                   type="button"
                   onClick={handleSyncClick}
                   disabled={isBusy || (!specUrl.trim() && !specContent.trim())}
-                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                   <span>{isLoading ? t('collectionSettings.syncingButton') : t('collectionSettings.syncButton')}</span>
@@ -839,7 +839,7 @@ export function CollectionSettingsModal({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-white">{dep.requestName}</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-neutral-800 text-neutral-400">
                             {dep.location}
                           </span>
                         </div>
@@ -850,7 +850,7 @@ export function CollectionSettingsModal({
                       <button
                         type="button"
                         onClick={() => handleCopyToken(dep.token)}
-                        className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition-colors shrink-0"
+                        className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition-colors shrink-0"
                       >
                         {copiedToken === dep.token ? (
                           <>
@@ -886,7 +886,7 @@ export function CollectionSettingsModal({
             type="button"
             onClick={handleSaveClick}
             disabled={isBusy}
-            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
           >
             {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isSaving ? t('collectionSettings.savingChanges') : t('collectionSettings.saveChanges')}</span>
