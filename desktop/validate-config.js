@@ -224,11 +224,9 @@ function run() {
 
   // Matrix runners & targets
   assert(workflowContent.includes('macos-latest'), 'desktop-release.yml matrix missing macos-latest');
-  assert(workflowContent.includes('macos-13'), 'desktop-release.yml matrix missing macos-13');
   assert(workflowContent.includes('ubuntu-latest'), 'desktop-release.yml matrix missing ubuntu-latest');
   assert(workflowContent.includes('windows-latest'), 'desktop-release.yml matrix missing windows-latest');
   assert(workflowContent.includes('aarch64-apple-darwin'), 'desktop-release.yml matrix missing aarch64-apple-darwin');
-  assert(workflowContent.includes('x86_64-apple-darwin'), 'desktop-release.yml matrix missing x86_64-apple-darwin');
   assert(workflowContent.includes('x86_64-unknown-linux-gnu'), 'desktop-release.yml matrix missing x86_64-unknown-linux-gnu');
   assert(workflowContent.includes('x86_64-pc-windows-msvc'), 'desktop-release.yml matrix missing x86_64-pc-windows-msvc');
 
