@@ -60,7 +60,7 @@ jobs:
             runner: ubuntu-24.04-arm
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Normalize image name
         id: image
@@ -110,7 +110,7 @@ jobs:
 
       - name: Build and push Docker image
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
@@ -137,7 +137,7 @@ jobs:
           printf '%s' "$digest" > "/tmp/digests/${{ matrix.component }}-${{ matrix.arch }}"
 
       - name: Upload digest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: digest-${{ matrix.component }}-${{ matrix.arch }}
           path: /tmp/digests/${{ matrix.component }}-${{ matrix.arch }}
@@ -191,7 +191,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Download digests for ${{ matrix.component }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: digest-${{ matrix.component }}-*
           path: digests
@@ -285,7 +285,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Native AOT prerequisites (Linux)
         if: runner.os == 'Linux'
@@ -338,7 +338,7 @@ jobs:
           ls -la ./artifacts/
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset_name }}
           path: ./artifacts/${{ matrix.asset_name }}
@@ -354,7 +354,7 @@ jobs:
       contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: 'apidot-agent-*'
           path: artifacts
