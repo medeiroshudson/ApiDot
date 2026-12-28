@@ -3,7 +3,6 @@
   "version": "0.6.0",
   "private": true,
   "scripts": {
-    "prepare": "node prepare.js",
     "icon": "tauri icon app-icon.svg",
     "dev": "node prepare.js --dev && tauri dev",
     "build": "npm --prefix ../frontend run build:desktop && node prepare.js && tauri build",

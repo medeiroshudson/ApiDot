@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:desktop": "NEXT_DESKTOP_EXPORT=1 next build",
+    "build:desktop": "node -e \"process.env.NEXT_DESKTOP_EXPORT='1'; require('child_process').execSync('next build', { stdio: 'inherit' })\"",
     "start": "next start",
     "test": "NODE_ENV=test vitest run",
     "test:e2e": "playwright test",
